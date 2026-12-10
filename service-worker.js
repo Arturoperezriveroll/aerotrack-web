@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aerotrack-v94';
+const CACHE_NAME = 'aerotrack-v95';
 const APP_SHELL = [
   './manifest.json',
   './JS/png/icon-192.png',
@@ -21,7 +21,7 @@ self.addEventListener('install', event => {
 self.addEventListener('fetch', event => {
   const requestUrl = new URL(event.request.url);
 
-  if (requestUrl.pathname.endsWith('/config.js') || requestUrl.pathname.endsWith('/config.local.js')) {
+  if (requestUrl.pathname.startsWith('/api/') || requestUrl.pathname.endsWith('/config.js') || requestUrl.pathname.endsWith('/config.local.js')) {
     event.respondWith(fetch(event.request));
     return;
   }

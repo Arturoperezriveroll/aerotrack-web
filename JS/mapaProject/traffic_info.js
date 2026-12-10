@@ -8,8 +8,6 @@ let isTrafficLoading = false;
 let expandedAircraftPopup = null;
 
 const TRAFFIC_REFRESH_MS = 15000;
-const TRAFFIC_RADIUS_NM = 400;
-const TRAFFIC_API_HOST = 'adsbexchange-com1.p.rapidapi.com';
 const TRAFFIC_CONFLICT_HORIZONTAL_NM = 5;
 const TRAFFIC_CONFLICT_VERTICAL_FT = 1000;
 const TRAFFIC_CONFLICT_LOOKAHEAD_SEC = 300;
@@ -1244,23 +1242,11 @@ function loadBayraktarSimulation() {
 }
 
 async function fetchTrafficData(latitude, longitude) {
-  const apiKey = window.AEROTRACK_CONFIG?.adsbRapidApiKey;
-
-  if (!apiKey) {
-    throw new Error('Missing ADS-B RapidAPI key. Add adsbRapidApiKey to config.local.js or ADSB_RAPIDAPI_KEY in GitHub Secrets.');
-  }
-
-  const url = `https://${TRAFFIC_API_HOST}/v2/lat/${latitude}/lon/${longitude}/dist/${TRAFFIC_RADIUS_NM}/`;
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: {
-      'X-RapidAPI-Key': apiKey,
-      'X-RapidAPI-Host': TRAFFIC_API_HOST
-    }
-  });
+  const query = new URLSearchParams({ lat: latitude, lon: longitude });
+  const response = await fetch(`/api/traffic?${query}`, { cache: 'no-store' });
 
   if (!response.ok) {
-    throw new Error(`ADS-B request failed: ${response.status} ${response.statusText}`);
+    throw new Error(`Traffic service unavailable (HTTP ${response.status}).`);
   }
 
   return response.json();
@@ -1273,7 +1259,9 @@ async function updateAircraft(center) {
   try {
     const data = await fetchTrafficData(searchCenter.lat, searchCenter.lon);
     const aircraftData = Array.isArray(data.ac) ? data.ac : [];
-    addAircraftMarkers(aircraftData);
+    addAircraftMarkers(aircraftData, TRAFFIC_REFRESH_MS, data.simulated
+      ? { type: 'simulation', message: 'SIMULATED TRAFFIC — local test only' }
+      : null);
     return true;
   } catch (error) {
     console.error(error);
