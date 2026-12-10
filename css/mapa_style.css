@@ -579,7 +579,7 @@ h3 {
 }
 
 /* Wide landscape workspace: map beside a scrollable information rail. */
-@media (orientation: landscape) and (min-width: 900px) {
+@media (orientation: landscape) {
   html,
   body {
     width: 100%;
@@ -590,6 +590,8 @@ h3 {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(280px, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 6px;
+    background: #dbe3ea;
     overflow: hidden;
   }
 
@@ -636,6 +638,7 @@ h3 {
     overflow: auto;
     overscroll-behavior: contain;
     border-left: 1px solid var(--at-line);
+    background: var(--at-panel);
   }
 
   .app-tabs .tab-list {
@@ -669,7 +672,6 @@ h3 {
 
   .app-tabs #md1 .fpl-actions {
     display: grid;
-    grid-template-columns: 1fr;
   }
 
   .app-tabs #md1 .fpl-actions button {
@@ -697,6 +699,8 @@ h3 {
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25) !important;
   padding: 12px 14px !important;
+  max-height: min(76vh, 620px);
+  overflow-y: auto;
 }
 
 .aviation-feature-popup .mapboxgl-popup-tip {
@@ -771,10 +775,204 @@ h3 {
   text-align: right;
 }
 
+.aviation-popup-metar {
+  border-top: 1px solid #dbe4ea;
+  margin-top: 10px;
+  padding-top: 9px;
+}
+
+.aviation-popup-metar-heading {
+  color: #075985;
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.aviation-popup-metar-status {
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.aviation-popup-metar-error {
+  color: #9f1239;
+}
+
+.aviation-popup-metar-summary {
+  display: grid;
+  gap: 7px;
+}
+
+.aviation-popup-metar-topline {
+  align-items: center;
+  color: #64748b;
+  display: flex;
+  font-size: 0.69rem;
+  gap: 7px;
+  justify-content: space-between;
+}
+
+.aviation-popup-flight-category {
+  background: #e2e8f0;
+  border-radius: 999px;
+  color: #334155;
+  font-weight: 900;
+  padding: 2px 7px;
+}
+
+.aviation-popup-flight-category-vfr { background: #dcfce7; color: #166534; }
+.aviation-popup-flight-category-mvfr { background: #dbeafe; color: #1d4ed8; }
+.aviation-popup-flight-category-ifr { background: #fee2e2; color: #b91c1c; }
+.aviation-popup-flight-category-lifr { background: #f3e8ff; color: #7e22ce; }
+
+.aviation-popup-metar-summary dl {
+  font-size: 0.75rem;
+}
+
+.aviation-popup-metar-summary code {
+  background: #f1f5f9;
+  border-radius: 5px;
+  color: #0f172a;
+  display: block;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  padding: 6px 7px;
+  white-space: normal;
+}
+
+.aviation-popup-metar-summary small {
+  color: #64748b;
+  font-size: 0.64rem;
+  line-height: 1.3;
+}
+
+.aviation-popup-aerodrome-summary {
+  background: #fff1f2;
+  border-left: 4px solid var(--aviation-popup-accent);
+  color: #881337;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.4;
+  margin-bottom: 2px;
+  padding: 6px 8px;
+}
+
+.aviation-popup-more {
+  border-top: 1px solid #dbe4ea;
+  margin-top: 9px;
+  padding-top: 7px;
+}
+
+.aviation-popup-more summary {
+  color: #334155;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 800;
+  list-style-position: outside;
+  margin-left: 14px;
+}
+
+.aviation-popup-more[open] summary {
+  color: var(--aviation-popup-accent);
+  margin-bottom: 8px;
+}
+
+.aviation-popup-more .aviation-popup-description {
+  font-size: 0.75rem;
+}
+
+.aviation-popup-more dl {
+  font-size: 0.74rem;
+}
+
 .traffic-aircraft-details {
   display: grid;
   gap: 12px;
   width: 100%;
+}
+
+#trafficInfoHeading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.traffic-heading-airline-logo {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.traffic-airline-logo {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.traffic-airline-code {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 8px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.aircraft-callsign-label,
+.aircraft-popup-identity {
+  align-items: center;
+  gap: 4px;
+}
+
+.aircraft-callsign-label {
+  display: flex;
+}
+
+.aircraft-popup-identity {
+  display: flex;
+}
+
+/* Traffic symbol size inferred from explicit wake data or ADS-B emitter category. */
+.aircraft-marker.aircraft-marker-size-l {
+  width: 18px;
+  height: 18px;
+}
+
+.aircraft-marker.aircraft-marker-size-m {
+  width: 24px;
+  height: 24px;
+}
+
+.aircraft-marker.aircraft-marker-size-h {
+  width: 32px;
+  height: 32px;
+  border-width: 3px;
+}
+
+.aircraft-marker.aircraft-marker-size-l svg {
+  width: 12px;
+  height: 12px;
+}
+
+.aircraft-marker.aircraft-marker-size-m svg {
+  width: 17px;
+  height: 17px;
+}
+
+.aircraft-marker.aircraft-marker-size-h svg {
+  width: 23px;
+  height: 23px;
 }
 
 .traffic-detail-section {
@@ -886,6 +1084,74 @@ h3 {
     min-height: 46px;
     padding: 6px;
     font-size: clamp(13px, 3.9vw, 16px);
+  }
+}
+
+/* Five equal flight-section tabs without a nested horizontal scrollbar. */
+.app-tabs > .tab-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.app-tabs > .tab-list::-webkit-scrollbar {
+  display: none;
+}
+
+.app-tabs > .tab-list > .tab-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 5px 3px;
+  font-size: clamp(10px, 0.82vw, 13px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media (max-width: 430px) {
+  .app-tabs > .tab-list {
+    gap: 3px;
+    padding: 5px;
+  }
+
+  .app-tabs > .tab-list > .tab-button {
+    min-height: 36px;
+    font-size: 10px;
+  }
+}
+
+/* Use the narrow landscape information rail efficiently. */
+@media (orientation: landscape) and (min-width: 900px) {
+  .app-tabs .traffic-detail-section .aircraft-detail-grid,
+  .app-tabs .traffic-quality-details .aircraft-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .app-tabs .traffic-detail-section .aircraft-detail-grid > div,
+  .app-tabs .traffic-quality-details .aircraft-detail-grid > div {
+    min-height: 58px;
+    padding: 6px;
+  }
+
+  .app-tabs .traffic-detail-section .aircraft-detail-grid span,
+  .app-tabs .traffic-quality-details .aircraft-detail-grid span {
+    font-size: 10px;
+  }
+
+  .app-tabs .traffic-detail-section .aircraft-detail-grid strong,
+  .app-tabs .traffic-quality-details .aircraft-detail-grid strong {
+    font-size: clamp(14px, 1vw, 17px);
   }
 }
 
@@ -3076,8 +3342,17 @@ h3 {
   }
 }
 
-/* Mobile cockpit sticky map */
+/* Keep the map visible while scrolling on mobile. */
 @media (max-width: 760px) {
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    /* Clip horizontal overflow without creating a second scroll container. */
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
   #cont2 {
     z-index: 1200;
   }
@@ -3101,8 +3376,10 @@ h3 {
 }
 
 /* Free the visual viewport while a mobile software keyboard is open. */
-@media (max-width: 760px) {
+@media (max-width: 999px) {
   body.mobile-keyboard-open {
+    display: block;
+    overflow-y: auto;
     scroll-padding-bottom: 45dvh;
   }
 
@@ -3123,6 +3400,42 @@ h3 {
   body.mobile-keyboard-open select:focus {
     scroll-margin-block: 24px;
   }
+}
+
+/* Phones in landscape use the desktop split, scaled to a shorter viewport. */
+@media (orientation: landscape) and (max-width: 899px) {
+  html,
+  body {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body {
+    grid-template-columns: minmax(0, 3fr) minmax(min(225px, 48vw), 2fr);
+  }
+
+  #cont2,
+  #mapContainer {
+    position: relative;
+    top: auto;
+    width: 100%;
+  }
+
+  #cont21 {
+    min-height: 48px;
+  }
+
+  .app-tabs .tab-list {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .app-tabs .tab-list .tab-button {
+    min-width: 0;
+    padding-inline: 2px;
+  }
+
 }
 
 /* Subtle map/content divider */
@@ -3253,6 +3566,7 @@ h3 {
 
 .legend-vor { border-color: #7c3aed; }
 .legend-fix { border-color: #475569; }
+.legend-aerodrome { border-color: #be123c; }
 
 .route-waypoint-popup .mapboxgl-popup-content {
   background: #ffffff !important;
@@ -3417,17 +3731,29 @@ h3 {
 
 #md1 .fpl-actions {
   grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
+  display: grid;
+  /* Fit two columns when the action panel has at least 224px. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(108px, calc(50% - 4px))), 1fr));
+  gap: 8px;
+  align-items: stretch;
 }
 
 #md1 .fpl-actions button {
-  flex: 0 1 180px;
-  width: 180px;
+  width: 100%;
+  min-width: 0;
   min-height: 42px;
   margin: 0;
+  padding-inline: 8px;
+  line-height: 1.15;
+}
+
+/* Action buttons always belong to the nested two-column action grid. */
+#md1 .fpl-actions #suggestRouteBtn,
+#md1 .fpl-actions #buildRouteBtn,
+#md1 .fpl-actions #zoomToLastFix,
+#md1 .fpl-actions #exportIcaoFplBtn,
+#md1 .fpl-actions #resetAppBtn {
+  grid-column: auto;
 }
 
 #md1 .fpl-actions .reset-app-btn {
@@ -3491,8 +3817,6 @@ h3 {
   }
 
   #md1 .fpl-actions button {
-    flex: 1 1 0;
-    width: auto;
     min-width: 0;
   }
 }
@@ -3507,15 +3831,6 @@ h3 {
   #md1 #suggestRouteBtn,
   #md1 #zoomToLastFix {
     grid-column: 1 / -1;
-  }
-
-  #md1 .fpl-actions {
-    flex-direction: column;
-  }
-
-  #md1 .fpl-actions button {
-    flex: 0 0 auto;
-    width: 100%;
   }
 
   #md1 .fpl-field input[type="text"] {
@@ -3755,7 +4070,7 @@ h3 {
 }
 
 /* Narrow desktop correction: a resized desktop browser should not behave like a phone. */
-@media (min-width: 521px) and (max-width: 760px) and (hover: hover) and (pointer: fine) {
+@media (orientation: portrait) and (min-width: 521px) and (max-width: 760px) and (hover: hover) and (pointer: fine) {
   #cont21 {
     grid-template-columns: repeat(3, minmax(118px, 1fr)) minmax(180px, 1.3fr);
     min-height: 88px;
@@ -3926,11 +4241,6 @@ h3 {
   font-weight: 800;
 }
 
-.traffic-test-toggle.is-active {
-  background: #92400e;
-  color: #ffffff;
-}
-
 .aircraft-marker {
   position: relative;
   width: 24px;
@@ -4078,4 +4388,329 @@ h3 {
   overflow-wrap: anywhere;
   white-space: normal;
   word-break: normal;
+}
+
+/* Three traffic actions, including the UAV simulation. */
+#cont3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.uav-sim-toggle {
+  background: #0f766e;
+}
+
+.uav-sim-toggle.is-active {
+  background: #6d28d9;
+  color: #ffffff;
+}
+
+.aircraft-marker-uav {
+  border-color: #5b21b6;
+  background: #8b5cf6;
+}
+
+.aircraft-marker-uav svg {
+  fill: #ffffff;
+}
+
+.aircraft-marker-uav .uav-map-icon {
+  width: 22px;
+  height: 18px;
+}
+
+.aircraft-callsign-uav {
+  border-color: #6d28d9;
+  background: #f5f3ff;
+  color: #5b21b6;
+}
+
+@media (max-width: 430px) {
+  #cont3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* METAR lookup */
+.metar-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.metar-search {
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.metar-search > label {
+  margin: 0;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.metar-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px;
+}
+
+.metar-search-row input {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 42px;
+  padding: 7px 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.metar-search button {
+  min-height: 38px;
+  margin: 0;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.metar-search.is-loading button {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.metar-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.metar-shortcuts button {
+  background: #475569;
+}
+
+.metar-help,
+.metar-disclaimer,
+.metar-empty {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.metar-status {
+  min-height: 22px;
+  padding: 6px 2px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.metar-status-success { color: #047857; }
+.metar-status-error { color: #b91c1c; }
+.metar-status-loading { color: #1d4ed8; }
+
+.metar-result {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.metar-heading,
+.metar-observation-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.metar-heading > div {
+  display: grid;
+  min-width: 0;
+}
+
+.metar-heading > div > strong {
+  color: #0f172a;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.metar-heading > div > span,
+.metar-observation-time {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.metar-category {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.metar-category-vfr { background: #dcfce7; color: #166534; }
+.metar-category-mvfr { background: #dbeafe; color: #1d4ed8; }
+.metar-category-ifr { background: #fef3c7; color: #92400e; }
+.metar-category-lifr { background: #fce7f3; color: #9d174d; }
+
+.metar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  gap: 7px;
+}
+
+.metar-card {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  min-height: 68px;
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.metar-card span,
+.metar-raw-block > span {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.metar-card strong {
+  color: #0f172a;
+  font-size: 16px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.metar-raw-block {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 9px;
+  border-left: 4px solid #2563eb;
+  background: #eff6ff;
+}
+
+.metar-raw-block code {
+  color: #0f172a;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.metar-disclaimer {
+  margin-top: 10px;
+  padding-top: 7px;
+  border-top: 1px solid #cbd5e1;
+}
+
+@media (orientation: landscape) and (min-width: 900px) {
+  .app-tabs .tab-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 430px) {
+  .metar-search-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Final uniform sizing for the three map action controls. */
+#cont3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 44px;
+  align-items: stretch;
+}
+
+#cont3 .traffic-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 4px;
+  font-size: clamp(10px, 0.9vw, 13px);
+  line-height: 1.05;
+  text-align: center;
+}
+
+@media (max-width: 430px) {
+  #cont3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 42px;
+    gap: 4px;
+    padding: 5px;
+  }
+
+  #cont3 .traffic-btn {
+    height: 42px;
+    min-height: 42px;
+    padding: 3px 2px;
+    font-size: clamp(10px, 2.9vw, 12px);
+    line-height: 1.02;
+  }
+}
+
+/* Compact selected-flight data cards so more information fits in the rail. */
+.traffic-aircraft-details {
+  gap: 5px;
+}
+
+.traffic-detail-section {
+  gap: 3px;
+}
+
+.traffic-detail-section h4 {
+  padding-bottom: 2px;
+}
+
+.traffic-detail-section .aircraft-detail-grid,
+.traffic-quality-details .aircraft-detail-grid {
+  gap: 4px;
+}
+
+.traffic-detail-section .aircraft-detail-grid > div,
+.traffic-quality-details .aircraft-detail-grid > div {
+  gap: 2px;
+  min-height: 50px;
+  padding: 4px 5px;
+}
+
+.traffic-detail-section .aircraft-detail-grid span,
+.traffic-quality-details .aircraft-detail-grid span {
+  line-height: 1;
+}
+
+.traffic-detail-section .aircraft-detail-grid strong,
+.traffic-quality-details .aircraft-detail-grid strong {
+  line-height: 1.05;
 }

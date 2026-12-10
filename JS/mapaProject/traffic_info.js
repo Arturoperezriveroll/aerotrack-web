@@ -1,8 +1,8 @@
 let aircraftMarkers = [];
 let aircraftLabelMarkers = [];
 let trackingInterval = null;
-let testTrafficInterval = null;
-let testTrafficElapsedSec = 0;
+let uavSimulationInterval = null;
+let uavSimulationElapsedSec = 0;
 let selectedAircraft = null;
 let isTrafficLoading = false;
 let expandedAircraftPopup = null;
@@ -14,11 +14,13 @@ const TRAFFIC_CONFLICT_HORIZONTAL_NM = 5;
 const TRAFFIC_CONFLICT_VERTICAL_FT = 1000;
 const TRAFFIC_CONFLICT_LOOKAHEAD_SEC = 300;
 const TRAFFIC_CONFLICT_STEP_SEC = 10;
-const TEST_TRAFFIC_REFRESH_MS = 10000;
-const TEST_TRAFFIC_INITIAL_DISTANCE_NM = 35;
-const TEST_TRAFFIC_RESOLUTION_SEC = 60;
-const TEST_TRAFFIC_RESOLUTION_ALTITUDE_FT = 33000;
-const TEST_TRAFFIC_CENTER = { lat: 15.0, lon: -97.275 };
+const UAV_SIM_REFRESH_MS = 2000;
+const UAV_SIM_ROUTE = [
+  { name: 'SISAL', lat: 21.1667, lon: -90.0333 },
+  { name: 'HUNUCMA', lat: 21.0176, lon: -89.8757 },
+  { name: 'MERIDA', lat: 20.9674, lon: -89.5926 }
+];
+const UAV_SIM_CENTER = UAV_SIM_ROUTE[1];
 const EARTH_RADIUS_NM = 3440.0695;
 const TRAFFIC_CONFLICT_SOURCE_ID = 'traffic-conflict-projections';
 const TRAFFIC_CONFLICT_LAYER_ID = 'traffic-conflict-safe-line';
@@ -27,12 +29,31 @@ const TRAFFIC_CONFLICT_SEPARATION_LAYER_ID = 'traffic-conflict-separation-line';
 const TRAFFIC_CONFLICT_POINT_SOURCE_ID = 'traffic-conflict-points';
 const TRAFFIC_CONFLICT_POINT_LAYER_ID = 'traffic-conflict-points-circle';
 const TRAFFIC_CONFLICT_LABEL_LAYER_ID = 'traffic-conflict-points-label';
+const AIRLINE_LOGOS = Object.freeze({
+  AMX: './assets/airline-logos/AMX.svg',
+  AAL: './assets/airline-logos/AAL.svg',
+  UAL: './assets/airline-logos/UAL.svg',
+  DAL: './assets/airline-logos/DAL.svg',
+  CMP: './assets/airline-logos/CMP.svg',
+  VOI: './assets/airline-logos/VOI.svg',
+  VIV: './assets/airline-logos/VIV.svg'
+});
 
 function setTrafficStatus(message, type = 'info') {
   const aircraftDetailsDiv = document.getElementById('aircraftDetails');
   if (!aircraftDetailsDiv) return;
 
   aircraftDetailsDiv.innerHTML = `<div class="traffic-status traffic-status-${type}">${message}</div>`;
+}
+
+function setTrafficInfoHeading(aircraft = null) {
+  const heading = document.getElementById('trafficInfoHeading');
+  if (!heading) return;
+  if (!aircraft) {
+    heading.textContent = 'Traffic Info';
+    return;
+  }
+  heading.innerHTML = `${getAirlineIdentityHtml(aircraft, 'traffic-heading-airline-logo')}<span>${escapeHtml(getAircraftName(aircraft))}</span>`;
 }
 
 function clearAircraftMarkers() {
@@ -48,8 +69,8 @@ function getTrafficToggleButton() {
   return document.getElementById('startTrackingFlights');
 }
 
-function getTrafficTestButton() {
-  return document.getElementById('testTrafficConflict');
+function getUavSimulationButton() {
+  return document.getElementById('simulateUav');
 }
 
 function isTrafficVisible() {
@@ -71,12 +92,13 @@ function setTrafficToggleState(isActive, isLoading = false) {
       : 'Show Web Traffic';
 }
 
-function setTrafficTestState(isActive) {
-  const button = getTrafficTestButton();
+function setUavSimulationState(isActive) {
+  const button = getUavSimulationButton();
   if (!button) return;
 
   button.setAttribute('aria-pressed', String(isActive));
   button.classList.toggle('is-active', isActive);
+  button.textContent = isActive ? 'Stop UAV' : 'Sim UAV';
 }
 
 function stopTrafficTracking(message = 'Air traffic removed.') {
@@ -85,15 +107,17 @@ function stopTrafficTracking(message = 'Air traffic removed.') {
     trackingInterval = null;
   }
 
-  if (testTrafficInterval) {
-    clearInterval(testTrafficInterval);
-    testTrafficInterval = null;
+
+  if (uavSimulationInterval) {
+    clearInterval(uavSimulationInterval);
+    uavSimulationInterval = null;
   }
 
   clearAircraftMarkers();
   selectedAircraft = null;
+  setTrafficInfoHeading();
   setTrafficToggleState(false);
-  setTrafficTestState(false);
+  setUavSimulationState(false);
   setTrafficStatus(message, 'info');
 }
 
@@ -159,6 +183,45 @@ function distanceNm(pointA, pointB) {
   return EARTH_RADIUS_NM * centralAngle;
 }
 
+function bearingDegrees(pointA, pointB) {
+  const lat1 = degToRad(pointA.lat);
+  const lat2 = degToRad(pointB.lat);
+  const dLon = degToRad(pointB.lon - pointA.lon);
+  const y = Math.sin(dLon) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2)
+    - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+  return (radToDeg(Math.atan2(y, x)) + 360) % 360;
+}
+
+function pointAlongRoute(route, distanceTravelledNm) {
+  let remainingNm = Math.max(0, distanceTravelledNm);
+
+  for (let index = 0; index < route.length - 1; index += 1) {
+    const from = route[index];
+    const to = route[index + 1];
+    const segmentNm = distanceNm(from, to);
+    const track = bearingDegrees(from, to);
+
+    if (remainingNm <= segmentNm) {
+      return {
+        ...projectPoint(from, track, remainingNm),
+        track,
+        segment: `${from.name} → ${to.name}`
+      };
+    }
+    remainingNm -= segmentNm;
+  }
+
+  const destination = route[route.length - 1];
+  const previous = route[route.length - 2];
+  return {
+    lat: destination.lat,
+    lon: destination.lon,
+    track: bearingDegrees(previous, destination),
+    segment: destination.name
+  };
+}
+
 function projectPoint(point, trackDeg, distanceNmValue) {
   const lat1 = degToRad(point.lat);
   const lon1 = degToRad(point.lon);
@@ -181,7 +244,45 @@ function projectPoint(point, trackDeg, distanceNmValue) {
 }
 
 function getAircraftName(aircraft) {
-  return cleanText(aircraft.flight) || cleanText(aircraft.hex) || 'Aircraft';
+  return cleanText(aircraft.flight)
+    || cleanText(aircraft.r)
+    || cleanText(aircraft.hex)
+    || 'Aircraft';
+}
+
+function getAirlineCode(aircraft) {
+  const flight = cleanText(aircraft?.flight).toUpperCase().replace(/\s+/g, '');
+  const registration = cleanText(aircraft?.r).toUpperCase().replace(/[\s-]+/g, '');
+  const normalizedFlight = flight.replace(/-/g, '');
+
+  // A registration used as the visible identifier is not an airline callsign.
+  if (!flight || normalizedFlight === registration) return '';
+
+  // Airline callsigns normally start with a three-letter ICAO designator and
+  // contain a flight number. Requiring a digit avoids rendering badges for
+  // registrations or other short textual identifiers.
+  return flight.match(/^([A-Z]{3})(?=.*\d)/)?.[1] || '';
+}
+
+function getAirlineIdentityHtml(aircraft, logoClass = 'traffic-airline-logo') {
+  const code = getAirlineCode(aircraft);
+  const logoPath = AIRLINE_LOGOS[code];
+  if (logoPath) {
+    return `<img class="${logoClass}" src="${logoPath}" alt="${escapeHtml(code)} airline logo">`;
+  }
+  return code ? `<span class="traffic-airline-code" aria-label="Airline ICAO code ${escapeHtml(code)}">${escapeHtml(code)}</span>` : '';
+}
+
+function getAircraftWakeSize(aircraft) {
+  const explicit = cleanText(
+    aircraft?.wake_category ?? aircraft?.wakeCategory ?? aircraft?.wake ?? aircraft?.wtc
+  ).toUpperCase();
+  if (/^[LMHJ]$/.test(explicit)) return explicit === 'J' ? 'H' : explicit;
+
+  const emitterCategory = cleanText(aircraft?.category).toUpperCase();
+  if (emitterCategory === 'A1') return 'L';
+  if (emitterCategory === 'A5') return 'H';
+  return 'M';
 }
 
 function isAircraftOnGround(aircraft) {
@@ -745,6 +846,10 @@ function isTestAircraft(aircraft) {
   return cleanText(aircraft.t) === 'SIM' || getAircraftName(aircraft).startsWith('TEST');
 }
 
+function isUavSimulation(aircraft) {
+  return aircraft?.simulationKind === 'uav';
+}
+
 function getAircraftPopupHtml(aircraft) {
   const flight = getAircraftName(aircraft);
   const type = cleanText(aircraft.t);
@@ -761,13 +866,15 @@ function getAircraftPopupHtml(aircraft) {
   const conflictLine = getAircraftConflictSummary(aircraft, aircraft._trafficConflicts);
   const performanceLine = [altitude, speed].filter(Boolean).join(' / ');
   const navLine = [heading, distance].filter(Boolean).join(' / ');
+  const simulationRoute = cleanText(aircraft.routeSegment);
 
   return `
     <div class="aircraft-popup">
-      <strong>${flight}</strong>
+      <strong class="aircraft-popup-identity">${getAirlineIdentityHtml(aircraft)}<span>${escapeHtml(flight)}</span></strong>
       ${type ? `<span>${type}</span>` : ''}
       ${performanceLine ? `<span>${performanceLine}</span>` : ''}
       ${navLine ? `<span>${navLine}</span>` : ''}
+      ${simulationRoute ? `<span>${escapeHtml(simulationRoute)}</span>` : ''}
       ${conflictLine ? `<span class="aircraft-popup-warning">${conflictLine}</span>` : ''}
     </div>
   `;
@@ -815,6 +922,7 @@ function trafficDetailSection(title, items) {
 
 function updateAircraftDetails(aircraft) {
   selectedAircraft = aircraft;
+  setTrafficInfoHeading(aircraft);
 
   const aircraftDetailsDiv = document.getElementById('aircraftDetails');
   if (!aircraftDetailsDiv) return;
@@ -838,6 +946,7 @@ function updateAircraftDetails(aircraft) {
     trafficDetailItem('AIRCRAFT', cleanText(aircraft.t)),
     trafficDetailItem('REGISTRATION', cleanText(aircraft.r)),
     trafficDetailItem('CATEGORY', cleanText(aircraft.category)),
+    trafficDetailItem('WAKE SIZE', getAircraftWakeSize(aircraft)),
     trafficDetailItem('SQUAWK', cleanText(aircraft.squawk)),
     trafficDetailItem('ICAO HEX', cleanText(aircraft.hex)),
     trafficDetailItem('SOURCE', cleanText(aircraft.type))
@@ -866,6 +975,7 @@ function updateAircraftDetails(aircraft) {
     trafficDetailItem('FMS ALTITUDE', formatTrafficAltitude(aircraft.nav_altitude_fms)),
     trafficDetailItem('SELECTED HEADING', formatTrafficHeading(aircraft.nav_heading)),
     trafficDetailItem('QNH', formatTrafficNumber(aircraft.nav_qnh, 1, ' hPa')),
+    trafficDetailItem('SIM ROUTE', cleanText(aircraft.routeSegment)),
     trafficDetailItem('MODES', navModes)
   ]);
   const status = trafficDetailSection('Status and atmosphere', [
@@ -895,6 +1005,34 @@ function updateAircraftDetails(aircraft) {
   `;
 }
 
+function clearSelectedAircraftSelection() {
+  if (!selectedAircraft && !expandedAircraftPopup) return;
+
+  selectedAircraft = null;
+  setTrafficInfoHeading();
+  if (expandedAircraftPopup) {
+    const popup = expandedAircraftPopup;
+    expandedAircraftPopup = null;
+    popup.remove();
+  }
+
+  const aircraftDetailsDiv = document.getElementById('aircraftDetails');
+  aircraftDetailsDiv?.replaceChildren();
+}
+
+function registerTrafficMapDeselection() {
+  if (typeof mapboxMap === 'undefined' || !mapboxMap?.on) return;
+
+  mapboxMap.on('click', (event) => {
+    if (!selectedAircraft && !expandedAircraftPopup) return;
+    const target = event?.originalEvent?.target;
+    if (target instanceof Element && target.closest('.aircraft-marker, .aircraft-callsign-label, .aircraft-mapbox-popup')) {
+      return;
+    }
+    clearSelectedAircraftSelection();
+  });
+}
+
 function addAircraftMarkers(aircraftData, refreshMs = TRAFFIC_REFRESH_MS, trafficStatus = null) {
   const selectedHex = cleanText(selectedAircraft?.hex);
   clearAircraftMarkers();
@@ -909,18 +1047,18 @@ function addAircraftMarkers(aircraftData, refreshMs = TRAFFIC_REFRESH_MS, traffi
       aircraft._trafficConflicts = conflictLookup.get(aircraft) || [];
       const markerElement = document.createElement('div');
       markerElement.className = 'aircraft-marker';
+      markerElement.classList.add(`aircraft-marker-size-${getAircraftWakeSize(aircraft).toLowerCase()}`);
       markerElement.classList.toggle('aircraft-marker-conflict', aircraft._trafficConflicts.length > 0);
       markerElement.classList.toggle('aircraft-marker-test', isTestAircraft(aircraft));
+      markerElement.classList.toggle('aircraft-marker-uav', isUavSimulation(aircraft));
       markerElement.classList.toggle('aircraft-marker-ground', isAircraftOnGround(aircraft));
       markerElement.setAttribute('role', 'button');
       markerElement.setAttribute('tabindex', '0');
       markerElement.setAttribute('aria-label', getAircraftLabel(aircraft));
       markerElement.setAttribute('aria-expanded', 'false');
-      markerElement.innerHTML = `
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 2a2 2 0 0 0-2 2v5L2 14v2l8-2.5V19l-2 1.5V22l4-1 4 1v-1.5L14 19v-5.5l8 2.5v-2l-8-5V4a2 2 0 0 0-2-2Z"/>
-        </svg>
-      `;
+      markerElement.innerHTML = isUavSimulation(aircraft)
+        ? `<svg class="uav-map-icon" viewBox="0 0 32 24" aria-hidden="true"><path d="M16 1.2 14.7 8.5 1 11.5v2.2l13.3-1.5-.4 5.4-3.6 2.1.7 1.4 5-1.5 5 1.5.7-1.4-3.6-2.1-.4-5.4L31 13.7v-2.2L17.3 8.5 16 1.2Z"/><path d="m13.8 17.2-3.6 3.5 1.3.8 4.5-1.9 4.5 1.9 1.3-.8-3.6-3.5Z"/></svg>`
+        : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a2 2 0 0 0-2 2v5L2 14v2l8-2.5V19l-2 1.5V22l4-1 4 1v-1.5L14 19v-5.5l8 2.5v-2l-8-5V4a2 2 0 0 0-2-2Z"/></svg>`;
 
       const popup = new mapboxgl.Popup({
         className: 'aircraft-mapbox-popup',
@@ -941,8 +1079,9 @@ function addAircraftMarkers(aircraftData, refreshMs = TRAFFIC_REFRESH_MS, traffi
       labelElement.className = 'aircraft-callsign-label';
       labelElement.classList.toggle('aircraft-callsign-conflict', aircraft._trafficConflicts.length > 0);
       labelElement.classList.toggle('aircraft-callsign-test', isTestAircraft(aircraft));
+      labelElement.classList.toggle('aircraft-callsign-uav', isUavSimulation(aircraft));
       labelElement.classList.toggle('aircraft-callsign-ground', isAircraftOnGround(aircraft));
-      labelElement.textContent = getAircraftName(aircraft);
+      labelElement.innerHTML = `${getAirlineIdentityHtml(aircraft)}<span>${escapeHtml(getAircraftName(aircraft))}</span>`;
       labelElement.setAttribute('role', 'button');
       labelElement.setAttribute('tabindex', '0');
       labelElement.setAttribute('aria-expanded', 'false');
@@ -1013,6 +1152,7 @@ function addAircraftMarkers(aircraftData, refreshMs = TRAFFIC_REFRESH_MS, traffi
       updateAircraftDetails(refreshedSelection);
     } else {
       selectedAircraft = null;
+      setTrafficInfoHeading();
       aircraftDetailsDiv.innerHTML = `
         ${getConflictListHtml(conflicts, trafficStatus)}
         ${getTrafficMetaHtml(aircraftMarkers.length, refreshMs)}
@@ -1021,111 +1161,86 @@ function addAircraftMarkers(aircraftData, refreshMs = TRAFFIC_REFRESH_MS, traffi
   }
 }
 
-function createTestConflictTraffic(elapsedSec = 0) {
-  const center = TEST_TRAFFIC_CENTER;
-  const southwestPoint = projectPoint({ lat: center.lat, lon: center.lon }, 225, TEST_TRAFFIC_INITIAL_DISTANCE_NM);
-  const northwestPoint = projectPoint({ lat: center.lat, lon: center.lon }, 315, TEST_TRAFFIC_INITIAL_DISTANCE_NM);
-  const northPoint = projectPoint({ lat: center.lat, lon: center.lon }, 0, 10);
-  const test01SpeedKt = 420;
-  const test02SpeedKt = 450;
-  const test01DistanceFlownNm = test01SpeedKt * elapsedSec / 3600;
-  const test02DistanceFlownNm = test02SpeedKt * elapsedSec / 3600;
-  const test01Point = projectPoint(southwestPoint, 45, test01DistanceFlownNm);
-  const test02InitialTrack = 135;
-  const test02ManeuverActive = elapsedSec >= TEST_TRAFFIC_RESOLUTION_SEC;
-  const test02Point = projectPoint(northwestPoint, test02InitialTrack, test02DistanceFlownNm);
-  const test02AltitudeFt = test02ManeuverActive
-    ? TEST_TRAFFIC_RESOLUTION_ALTITUDE_FT
-    : 35000;
-
-  return [
-    {
-      flight: 'TEST01',
-      hex: 'TEST01',
-      t: 'SIM',
-      lat: test01Point.lat,
-      lon: test01Point.lon,
-      alt_baro: 35000,
-      alt_geom: 35000,
-      gs: test01SpeedKt,
-      track: 45
-    },
-    {
-      flight: 'TEST02',
-      hex: 'TEST02',
-      t: 'SIM',
-      lat: test02Point.lat,
-      lon: test02Point.lon,
-      alt_baro: test02AltitudeFt,
-      alt_geom: test02AltitudeFt,
-      gs: test02SpeedKt,
-      track: test02InitialTrack
-    },
-    {
-      flight: 'TEST03',
-      hex: 'TEST03',
-      t: 'SIM',
-      lat: northPoint.lat,
-      lon: northPoint.lon,
-      alt_baro: 39000,
-      alt_geom: 39000,
-      gs: 360,
-      track: 180
-    }
-  ];
-}
-
-function getTestTrafficStatus(elapsedSec) {
-  if (elapsedSec < TEST_TRAFFIC_RESOLUTION_SEC) return null;
+function createBayraktarSimulation(elapsedSec = 0) {
+  const speedKt = 72;
+  const distanceFlownNm = speedKt * elapsedSec / 3600;
+  const position = pointAlongRoute(UAV_SIM_ROUTE, distanceFlownNm);
+  const track = position.track;
 
   return {
-    type: 'solved',
-    message: `TEST02 descended to FL${String(Math.floor(TEST_TRAFFIC_RESOLUTION_ALTITUDE_FT / 100)).padStart(3, '0')} at +${TEST_TRAFFIC_RESOLUTION_SEC}s`
+    flight: 'UAV01',
+    hex: 'SIMUAV01',
+    r: 'TB2-SIM',
+    t: 'BAYRAKTAR TB2',
+    category: 'A1',
+    squawk: '7401',
+    type: 'simulation',
+    simulationKind: 'uav',
+    routeSegment: position.segment,
+    lat: position.lat,
+    lon: position.lon,
+    alt_baro: 18000,
+    alt_geom: 18120,
+    gs: speedKt,
+    tas: 75,
+    track,
+    mag_heading: track,
+    true_heading: track,
+    baro_rate: 0,
+    geom_rate: 0,
+    nav_altitude_mcp: 18000,
+    nav_heading: track,
+    nav_qnh: 1013.2,
+    emergency: 'none',
+    seen: 0,
+    seen_pos: 0
   };
 }
 
-function centerMapOnTestTraffic() {
+function centerMapOnUavSimulation() {
   if (typeof mapboxMap === 'undefined' || !mapboxMap?.flyTo) return;
 
   mapboxMap.resize();
   mapboxMap.flyTo({
-    center: [TEST_TRAFFIC_CENTER.lon, TEST_TRAFFIC_CENTER.lat],
-    zoom: 7.5,
+    center: [UAV_SIM_CENTER.lon, UAV_SIM_CENTER.lat],
+    zoom: 9.5,
     bearing: 0,
     pitch: 0,
     duration: 900
   });
 }
 
-function loadTestTrafficConflict() {
+function loadBayraktarSimulation() {
   if (trackingInterval) {
     clearInterval(trackingInterval);
     trackingInterval = null;
   }
+  if (uavSimulationInterval) clearInterval(uavSimulationInterval);
 
-  if (testTrafficInterval) {
-    clearInterval(testTrafficInterval);
-  }
-
-  testTrafficElapsedSec = 0;
+  uavSimulationElapsedSec = 0;
   setTrafficToggleState(false);
-  setTrafficTestState(true);
-  addAircraftMarkers(
-    createTestConflictTraffic(testTrafficElapsedSec),
-    TEST_TRAFFIC_REFRESH_MS,
-    getTestTrafficStatus(testTrafficElapsedSec)
-  );
-  centerMapOnTestTraffic();
+  setUavSimulationState(true);
+  let selectOnFirstRender = true;
 
-  testTrafficInterval = setInterval(() => {
-    testTrafficElapsedSec += TEST_TRAFFIC_REFRESH_MS / 1000;
-    addAircraftMarkers(
-      createTestConflictTraffic(testTrafficElapsedSec),
-      TEST_TRAFFIC_REFRESH_MS,
-      getTestTrafficStatus(testTrafficElapsedSec)
-    );
-    setTrafficTestState(true);
-  }, TEST_TRAFFIC_REFRESH_MS);
+  const renderUav = () => {
+    const uav = createBayraktarSimulation(uavSimulationElapsedSec);
+    if (selectOnFirstRender) {
+      selectedAircraft = uav;
+      selectOnFirstRender = false;
+    }
+    addAircraftMarkers([uav], UAV_SIM_REFRESH_MS, {
+      type: 'simulation',
+      message: 'SIMULATED UAV — training display only'
+    });
+    setUavSimulationState(true);
+  };
+
+  renderUav();
+  centerMapOnUavSimulation();
+  uavSimulationInterval = setInterval(() => {
+    uavSimulationElapsedSec += UAV_SIM_REFRESH_MS / 1000;
+    renderUav();
+  }, UAV_SIM_REFRESH_MS);
 }
 
 async function fetchTrafficData(latitude, longitude) {
@@ -1199,14 +1314,15 @@ document.getElementById('startTrackingFlights').addEventListener('click', functi
     });
 });
 
-document.getElementById('testTrafficConflict').addEventListener('click', function () {
-  if (aircraftMarkers.length && getTrafficTestButton()?.classList.contains('is-active')) {
-    stopTrafficTracking();
+document.getElementById('simulateUav').addEventListener('click', function () {
+  if (uavSimulationInterval || getUavSimulationButton()?.classList.contains('is-active')) {
+    stopTrafficTracking('UAV simulation stopped.');
     return;
   }
 
-  loadTestTrafficConflict();
+  loadBayraktarSimulation();
 });
 
 setTrafficToggleState(false);
-setTrafficTestState(false);
+setUavSimulationState(false);
+registerTrafficMapDeselection();

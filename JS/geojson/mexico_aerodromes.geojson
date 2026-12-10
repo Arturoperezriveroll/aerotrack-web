@@ -1,0 +1,2191 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "title": "Mexican aerodromes from local airports.db",
+    "generated_utc": "2026-11-23T21:10:20+00:00",
+    "record_count": 70,
+    "excluded_records": [
+      {
+        "icao": "MMZH",
+        "lat": 9.0,
+        "lon": 17.605
+      }
+    ],
+    "notice": "Local database snapshot. Verify against the current Mexico AIP before operational use."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMAA",
+        "iata": "ACA",
+        "name": "Acapulco/Alvarez Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "GR",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": 0,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": "2025-11-05T10:27:50",
+        "elev_m": 5.0,
+        "elev_ft": 16
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -99.754,
+          16.758
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMAN",
+        "iata": "NTR",
+        "name": "Monterrey/Del Norte Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "NL",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": 0,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": "2025-11-05T10:29:23",
+        "elev_m": 447.0,
+        "elev_ft": 1467
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -100.239,
+          25.865
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMAS",
+        "iata": "AGU",
+        "name": "Aguascalientes Arpt",
+        "country": "MX",
+        "municipality": null,
+        "state": "AG",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": 0,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": "2025-11-05T10:51:17",
+        "elev_m": 1866.0,
+        "elev_ft": 6122
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -102.318,
+          21.702
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMBT",
+        "iata": "HUX",
+        "name": "Huatulco Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "OX",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": 0,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": "2025-11-05T12:12:21",
+        "elev_m": 137.0,
+        "elev_ft": 449
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.26,
+          15.775
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMCB",
+        "iata": "CVJ",
+        "name": "Cuernavaca Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 1281.0,
+        "elev_ft": 4203
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -99.265,
+          18.83
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMCE",
+        "iata": "CME",
+        "name": "Ciudad del Carmen Intl",
+        "country": "MX",
+        "municipality": "Ciudad del Carmen",
+        "state": "CP",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 10.0,
+        "elev_ft": 33
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -91.7995,
+          18.652
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMCL",
+        "iata": "CUL",
+        "name": "Culiacan Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 35.0,
+        "elev_ft": 115
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -107.476,
+          24.766
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMCM",
+        "iata": "CTM",
+        "name": "Chetumal Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "QR",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 10.0,
+        "elev_ft": 33
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -88.326,
+          18.504
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMCN",
+        "iata": "CEN",
+        "name": "Cuidad Obregon Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 57.0,
+        "elev_ft": 187
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -109.837,
+          27.395
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMCP",
+        "iata": "CPE",
+        "name": "Campeche/Ongay Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "CP",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 9.0,
+        "elev_ft": 30
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -90.502,
+          19.817
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMCS",
+        "iata": "CJS",
+        "name": "Ciudad Juarez/Gonzales Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "BS",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 1194.0,
+        "elev_ft": 3917
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -106.427,
+          31.636
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMCT",
+        "iata": "CZA",
+        "name": "Chichen Itza Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "YU",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 29.0,
+        "elev_ft": 95
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -88.446,
+          20.641
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMCU",
+        "iata": "CUU",
+        "name": "Chihuahua Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "CU",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 1349.0,
+        "elev_ft": 4426
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -105.965,
+          28.701
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMCV",
+        "iata": "CVM",
+        "name": "Ciudad Victoria Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "TM",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 230.0,
+        "elev_ft": 755
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -98.959,
+          23.706
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMCZ",
+        "iata": "CZM",
+        "name": "Cozumel Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "QR",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 7.0,
+        "elev_ft": 23
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -86.932,
+          20.516
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMDO",
+        "iata": "DGO",
+        "name": "Durango/Victoria Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "DR",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 1863.0,
+        "elev_ft": 6112
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -104.532,
+          24.124
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMEP",
+        "iata": "TPQ",
+        "name": "Tepic/Nervo Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 921.0,
+        "elev_ft": 3022
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -104.842,
+          21.418
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMES",
+        "iata": "ESE",
+        "name": "Ensenada Arpt",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 16.0,
+        "elev_ft": 52
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -116.599,
+          31.797
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMGL",
+        "iata": "GDL",
+        "name": "Guadalajara Arpt",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 1531.0,
+        "elev_ft": 5023
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -103.312,
+          20.523
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMGM",
+        "iata": "GYM",
+        "name": "Guaymas/Yáñez Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 13.0,
+        "elev_ft": 43
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -110.928,
+          27.964
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMGU",
+        "iata": null,
+        "name": "Guaymas Intl Arpt",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 27.0,
+        "elev_ft": 89
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -110.93,
+          27.97
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMHO",
+        "iata": "HMO",
+        "name": "Hermosillo/Garcia Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 186.0,
+        "elev_ft": 610
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.051,
+          29.097
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMIA",
+        "iata": "CLQ",
+        "name": "Colima Arpt",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 744.0,
+        "elev_ft": 2441
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -103.576,
+          19.276
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMIO",
+        "iata": "SLW",
+        "name": "Saltillo/Guadalupe Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 1430.0,
+        "elev_ft": 4692
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -100.928,
+          25.544
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMIT",
+        "iata": "IZT",
+        "name": "Ixtepec (Gral. A. Cárdenas R.)",
+        "country": "MX",
+        "municipality": "Asunción Ixtaltepec",
+        "state": "OX",
+        "type": "Militar",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 102.0,
+        "elev_ft": 335
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.093667,
+          16.449333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMLC",
+        "iata": "LZC",
+        "name": "Lázaro Cárdenas",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 12.0,
+        "elev_ft": 39
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -102.22,
+          17.98
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMLM",
+        "iata": "LMM",
+        "name": "Los Mochis Arpt",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 6.0,
+        "elev_ft": 20
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -109.085,
+          25.688
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMLO",
+        "iata": "BJX",
+        "name": "Leon/Del Bajio Arpt",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 1805.0,
+        "elev_ft": 5922
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -101.481,
+          20.997
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMLP",
+        "iata": "LAP",
+        "name": "La Paz/de León Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 16.0,
+        "elev_ft": 52
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -110.364,
+          24.077
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMLT",
+        "iata": "LTO",
+        "name": "Loreto Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 4.0,
+        "elev_ft": 13
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.35,
+          25.993
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMMA",
+        "iata": "MAM",
+        "name": "Matamoros/Canales Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": "2025-11-03T03:57:51",
+        "elev_m": 7.0,
+        "elev_ft": 23
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.523,
+          25.77
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMMD",
+        "iata": "MID",
+        "name": "Lic Manuel Crescencio Rejón",
+        "country": "MX",
+        "municipality": "Merida",
+        "state": "YU",
+        "type": "Civil",
+        "operator": "ASUR",
+        "ops_hours": null,
+        "fuel_types": "JET A-1; AVGAS 100LL",
+        "rwy_primary": "10/28",
+        "rwy_count": 2,
+        "rwy_surface": null,
+        "has_ils": 1,
+        "has_rnav": 1,
+        "data_source": "manual",
+        "last_updated": "2025-11-07T17:35:34",
+        "elev_m": 10.0,
+        "elev_ft": 33
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -89.65775,
+          20.93701
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMML",
+        "iata": "MXL",
+        "name": "Mexicali Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 21.0,
+        "elev_ft": 69
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -115.238,
+          32.631
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMMM",
+        "iata": "MLM",
+        "name": "Morelia/Mujica Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 1840.0,
+        "elev_ft": 6037
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -101.037,
+          19.844
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMMT",
+        "iata": "MTT",
+        "name": "Minatitlán/Coatzacoalcos Intl",
+        "country": "MX",
+        "municipality": "Cosoleacaque",
+        "state": "VR",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 36.0,
+        "elev_ft": 118
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -94.580667,
+          18.103333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMMV",
+        "iata": "LOV",
+        "name": "Monclova/Carranza Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 567.0,
+        "elev_ft": 1860
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -101.47,
+          26.956
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMMX",
+        "iata": "MEX",
+        "name": "Mexico City Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "CDMX",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 2224.0,
+        "elev_ft": 7297
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -99.072,
+          19.436
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMMY",
+        "iata": "MTY",
+        "name": "Monterrey Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 382.0,
+        "elev_ft": 1253
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -100.104,
+          25.774
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMMZ",
+        "iata": "MZT",
+        "name": "Mazatlan/Buelna Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 7.0,
+        "elev_ft": 23
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -106.271,
+          23.161
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMNG",
+        "iata": "NOG",
+        "name": "Nogales",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 1246.0,
+        "elev_ft": 4088
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -110.976,
+          31.225
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMNL",
+        "iata": "NLD",
+        "name": "Nuevo Laredo Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 146.0,
+        "elev_ft": 479
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -99.574,
+          27.448
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMOX",
+        "iata": "OAX",
+        "name": "Oaxaca/Xoxocotlan Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 1528.0,
+        "elev_ft": 5013
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.724,
+          17.002
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMPA",
+        "iata": "PAZ",
+        "name": "Poza Rico Arpt",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 153.0,
+        "elev_ft": 502
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.459,
+          20.601
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMPB",
+        "iata": "PBC",
+        "name": "Puebla/Serdan Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 2250.0,
+        "elev_ft": 7382
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -98.371,
+          19.17
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMPE",
+        "iata": "PPE",
+        "name": "Puerto Penasco Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 9.0,
+        "elev_ft": 30
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -113.519,
+          31.354
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMPG",
+        "iata": "PDS",
+        "name": "Piedras Negras Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 224.0,
+        "elev_ft": 735
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -100.541,
+          28.63
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMPN",
+        "iata": "UPN",
+        "name": "Uruapan Arpt",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 1602.0,
+        "elev_ft": 5256
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -102.041,
+          19.396
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMPQ",
+        "iata": "PQM",
+        "name": "Aeropuerto de Palenque",
+        "country": "MX",
+        "municipality": "Palenque",
+        "state": "Chiapas",
+        "type": "Civil",
+        "operator": "Grupo Aeroportuario Olmeca-Maya-Mexica",
+        "ops_hours": "1300/0100 UTC",
+        "fuel_types": "JET A-1",
+        "rwy_primary": "10/28",
+        "rwy_count": 1,
+        "rwy_surface": "ASPH",
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "AIP Mexico AD 2 MMPQ",
+        "last_updated": "2026-03-19",
+        "elev_m": 50.29,
+        "elev_ft": 165,
+        "tower_frequency": "118.75 MHz",
+        "traffic": "IFR/VFR",
+        "procedures": "SID PQE2A/PQE2B; VOR RWY 10/28"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -92.01559025,
+          17.53301544
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMPR",
+        "iata": "PVR",
+        "name": "Puerto Vallarta Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 6.0,
+        "elev_ft": 20
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -105.25,
+          20.68
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMPS",
+        "iata": "PXM",
+        "name": "Puerto Escondido Arpt",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 65.0,
+        "elev_ft": 213
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.093,
+          15.876
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMQT",
+        "iata": "QRO",
+        "name": "Queretaro Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 1909.0,
+        "elev_ft": 6263
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -100.194,
+          20.617
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMRX",
+        "iata": "REX",
+        "name": "Reynosa/Blanco Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 45.0,
+        "elev_ft": 148
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -98.232,
+          26.01
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMSD",
+        "iata": "SJD",
+        "name": "San Jose Del Cabo Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 107.0,
+        "elev_ft": 351
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -109.72,
+          23.157
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMSL",
+        "iata": null,
+        "name": "Cabo San Lucas Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 205.0,
+        "elev_ft": 673
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -109.936,
+          22.948
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMSM",
+        "iata": "NLU",
+        "name": "Santa Lucia(AFB)",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 2250.0,
+        "elev_ft": 7382
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -99.002,
+          19.763
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMSP",
+        "iata": "SLP",
+        "name": "San Luis Potosi Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 1841.0,
+        "elev_ft": 6040
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -100.93,
+          22.256
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMTB",
+        "iata": null,
+        "name": "Terán",
+        "country": "MX",
+        "municipality": "Terán",
+        "state": null,
+        "type": "Militar",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 583.0,
+        "elev_ft": 1913
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.174,
+          16.734
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMTC",
+        "iata": "TRC",
+        "name": "Torreón Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 1128.0,
+        "elev_ft": 3701
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -103.408,
+          25.564
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMTG",
+        "iata": "TGZ",
+        "name": "Angel Albino Corzo Intl",
+        "country": "MX",
+        "municipality": "Chiapa de Corzo",
+        "state": "CH",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": 0,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": "2025-11-05T11:35:04",
+        "elev_m": 499.0,
+        "elev_ft": 1637
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.03,
+          16.571
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMTJ",
+        "iata": "TIJ",
+        "name": "Tijuana Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 150.0,
+        "elev_ft": 492
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -116.982,
+          32.544
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMTL",
+        "iata": "TQO",
+        "name": "Tulum Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 20.0,
+        "elev_ft": 66
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -87.6622,
+          20.1725
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMTM",
+        "iata": "TAM",
+        "name": "Tampico/Mina Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 21.0,
+        "elev_ft": 69
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.863,
+          22.29
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMTO",
+        "iata": "TLC",
+        "name": "Toluca Arpt",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 2582.0,
+        "elev_ft": 8471
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -99.568,
+          19.343
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMTP",
+        "iata": "TAP",
+        "name": "Tapachula Intl",
+        "country": "MX",
+        "municipality": "Tapachula",
+        "state": "CH",
+        "type": "Joint",
+        "operator": "ASUR",
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": "05/23",
+        "rwy_count": 1,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": "2025-11-05T12:11:32",
+        "elev_m": 27.0,
+        "elev_ft": 89
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -92.371,
+          14.795
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMUN",
+        "iata": "CUN",
+        "name": "Cancún Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 13.0,
+        "elev_ft": 43
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -86.855,
+          21.038
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMVA",
+        "iata": "VSA",
+        "name": "Villahermosa/Perez Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "TB",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": null,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": null,
+        "elev_m": 13.0,
+        "elev_ft": 43
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -92.817,
+          17.998
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMVR",
+        "iata": "VER",
+        "name": "Veracruz/Jara Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "VR",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": 0,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": "2025-11-05T11:06:11",
+        "elev_m": 26.0,
+        "elev_ft": 85
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.189,
+          19.144
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMZC",
+        "iata": "ZCL",
+        "name": "Zacatecas/Ruiz Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": null,
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": 0,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": "2025-11-05T01:10:05",
+        "elev_m": 2175.0,
+        "elev_ft": 7136
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -102.68,
+          22.904
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMZO",
+        "iata": "ZLO",
+        "name": "Manzanillo/Oro Intl",
+        "country": "MX",
+        "municipality": null,
+        "state": "CL",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": 0,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": "2025-11-05T10:58:41",
+        "elev_m": 11.0,
+        "elev_ft": 36
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -104.565,
+          19.147
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMZP",
+        "iata": null,
+        "name": "Zapopan (MIL)",
+        "country": "MX",
+        "municipality": null,
+        "state": "JL",
+        "type": "Civil",
+        "operator": null,
+        "ops_hours": null,
+        "fuel_types": null,
+        "rwy_primary": null,
+        "rwy_count": 0,
+        "rwy_surface": null,
+        "has_ils": 0,
+        "has_rnav": 0,
+        "data_source": "local airports.db",
+        "last_updated": "2025-11-07T16:04:21",
+        "elev_m": 1633.0,
+        "elev_ft": 5358
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -103.465,
+          20.749
+        ]
+      }
+    }
+  ]
+}

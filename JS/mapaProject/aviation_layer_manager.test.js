@@ -7,6 +7,7 @@ const tapAda = require('../geojson/adatap.json');
 
 const sourcePaths = manager.AIRSPACE_SOURCES.map((source) => source.data.toLowerCase());
 assert.equal(manager.GROUPS.fixes.enabled, true);
+assert.equal(manager.GROUPS.aerodromes.enabled, true);
 assert.equal(sourcePaths.some((path) => path.includes('vz23')), false);
 assert.equal(manager.AIRSPACE_SOURCES.length, 11);
 assert.equal(manager.AIRSPACE_SOURCES.find((source) => source.id === 'aviation-cme-tma').color, manager.AIRSPACE_CLASS_COLORS.D);
@@ -57,6 +58,37 @@ assert.equal(vorDetails.longitude, '-89.656000');
 assert.equal(vorDetails.latitude, '20.938000');
 assert.equal(manager.shouldHighlightFeature(vorDetails), true);
 assert.match(manager.detailsHtml(vorDetails), /Frequency and schedule: not available/);
+
+const aerodromeDetails = manager.buildFeatureDetails({
+  layer: { id: 'aviation-aerodromes-point' },
+  properties: {
+    icao: 'MMMD', iata: 'MID', name: 'Lic Manuel Crescencio Rejón',
+    type: 'Civil', municipality: 'Merida', state: 'YU', elev_ft: 10,
+    rwy_count: 2, rwy_primary: '10/28', has_ils: 1, has_rnav: 1,
+    last_updated: '2025-11-07T17:35:34'
+  },
+  geometry: { type: 'Point', coordinates: [-89.65775, 20.93701] }
+});
+assert.equal(aerodromeDetails.category, 'Aerodrome');
+assert.equal(aerodromeDetails.accentColor, '#be123c');
+assert.equal(aerodromeDetails.aerodromeSummary, 'MMMD / MID · 10 ft · RWY 10/28');
+assert.match(aerodromeDetails.description, /ICAO: MMMD/);
+assert.match(aerodromeDetails.description, /Primary runway: 10\/28/);
+assert.match(aerodromeDetails.description, /Verify against the current Mexico AIP/);
+assert.match(manager.detailsHtml(aerodromeDetails), /Latitude/);
+assert.match(manager.detailsHtml(aerodromeDetails), /Latest METAR/);
+assert.match(manager.detailsHtml(aerodromeDetails), /data-metar-station="MMMD"/);
+assert.match(manager.detailsHtml(aerodromeDetails), /More aerodrome information/);
+assert.match(manager.detailsHtml(aerodromeDetails), /<details/);
+
+const popupMetarHtml = manager.formatPopupMetar({
+  fltCat: 'VFR', reportTime: new Date().toISOString(), wdir: 60, wspd: 6,
+  visib: '6+', temp: 25, dewp: 22, altim: 1015.2,
+  rawOb: 'METAR MMMD 230440Z 06006KT 6SM BKN020 25/22 A2998'
+});
+assert.match(popupMetarHtml, /VFR/);
+assert.match(popupMetarHtml, /060° 6 kt/);
+assert.match(popupMetarHtml, /METAR MMMD/);
 
 const airspaceDetails = manager.buildFeatureDetails({
   layer: { id: 'aviation-cme-tma-fill' },

@@ -11,11 +11,14 @@
     airspace: { label: 'Airspace', enabled: true },
     airways: { label: 'Airways', enabled: true },
     navaids: { label: 'VOR', enabled: true },
-    fixes: { label: 'Fixes', enabled: true }
+    fixes: { label: 'Fixes', enabled: true },
+    aerodromes: { label: 'Aerodromes', enabled: true }
   };
   const BASEMAP_DIMMER_SOURCE_ID = 'aviation-basemap-dimmer-source';
   const BASEMAP_DIMMER_LAYER_ID = 'aviation-basemap-dimmer';
   const SELECTION_SOURCE_ID = 'aviation-selection-source';
+  const metarCache = new Map();
+  const METAR_CACHE_MAX_AGE_MS = 60 * 1000;
   const AIRSPACE_CLASS_COLORS = {
     B: '#2563eb',
     C: '#c026d3',
@@ -68,6 +71,7 @@
   }
 
   function featureCategory(layerId) {
+    if (layerId.startsWith('aviation-aerodromes')) return 'Aerodrome';
     if (layerId.startsWith('aviation-vors')) return 'VOR';
     if (layerId.startsWith('aviation-fixes')) return 'Fix';
     if (layerId.startsWith('aviation-airways')) return 'Airway';
@@ -78,7 +82,9 @@
     const properties = feature?.properties || {};
     const category = featureCategory(feature?.layer?.id || '');
     const name = properties.Name || properties.name || category;
-    const description = properties.description || properties.Description || '';
+    const description = category === 'Aerodrome'
+      ? buildAerodromeDescription(properties)
+      : properties.description || properties.Description || '';
     const geometryType = feature?.geometry?.type || '';
     const airspaceClass = String(properties.airspaceClass || '').trim().toUpperCase();
     const isPointFeature = geometryType === 'Point';
@@ -102,10 +108,12 @@
     return {
       category,
       name: String(name),
+      icao: category === 'Aerodrome' ? String(properties.icao || '').trim().toUpperCase() : '',
+      aerodromeSummary: category === 'Aerodrome' ? buildAerodromeSummary(properties) : '',
       description: String(description || ''),
       accentColor: category === 'Airspace'
         ? (AIRSPACE_CLASS_COLORS[airspaceClass] || '#0f766e')
-        : '#0f766e',
+        : category === 'Aerodrome' ? '#be123c' : '#0f766e',
       showCoordinates: isPointFeature || hasExplicitAreaCoordinates,
       coordinateLabel: hasExplicitAreaCoordinates
         ? String(properties.coordinateLabel || 'Reference point')
@@ -113,6 +121,51 @@
       longitude: formatCoordinate(pointCoordinates?.[0]),
       latitude: formatCoordinate(pointCoordinates?.[1])
     };
+  }
+
+  function buildAerodromeSummary(properties) {
+    const codes = [properties.icao, properties.iata]
+      .map((value) => String(value || '').trim().toUpperCase())
+      .filter(Boolean)
+      .join(' / ');
+    const items = [codes];
+    if (properties.elev_ft !== undefined && properties.elev_ft !== null && String(properties.elev_ft).trim() !== '') {
+      items.push(`${properties.elev_ft} ft`);
+    }
+    if (String(properties.rwy_primary || '').trim()) items.push(`RWY ${properties.rwy_primary}`);
+    return items.filter(Boolean).join(' · ');
+  }
+
+  function buildAerodromeDescription(properties) {
+    const lines = [];
+    const add = (label, value) => {
+      if (value !== undefined && value !== null && String(value).trim() !== '' && String(value) !== '0') {
+        lines.push(`${label}: ${value}`);
+      }
+    };
+    add('ICAO', properties.icao);
+    add('IATA', properties.iata);
+    add('Type', properties.type);
+    add('Municipality', properties.municipality);
+    add('State', properties.state);
+    add('Elevation', properties.elev_ft !== null && properties.elev_ft !== undefined
+      ? `${properties.elev_ft} ft`
+      : '');
+    add('Operator', properties.operator);
+    add('Operating hours', properties.ops_hours);
+    add('Traffic', properties.traffic);
+    add('TWR', properties.tower_frequency);
+    add('Runways', properties.rwy_count);
+    add('Primary runway', properties.rwy_primary);
+    add('Surface', properties.rwy_surface);
+    add('Fuel', properties.fuel_types);
+    add('Procedures', properties.procedures);
+    if (propertyFlag(properties.has_ils) || String(properties.has_ils) === '1') lines.push('ILS: available');
+    if (propertyFlag(properties.has_rnav) || String(properties.has_rnav) === '1') lines.push('RNAV: available');
+    add('Database updated', properties.last_updated);
+    lines.push(`Source: ${properties.data_source || 'local airports.db snapshot'}`);
+    lines.push('Verify against the current Mexico AIP before operational use.');
+    return lines.join('\n');
   }
 
   function detailsHtml(details) {
@@ -142,6 +195,27 @@
         <dt>Longitude</dt><dd>${escapeHtml(details.longitude)}°</dd>
       </dl>`
       : '';
+    const metar = details.category === 'Aerodrome' && /^[A-Z0-9]{4}$/.test(details.icao)
+      ? `<section class="aviation-popup-metar" data-metar-station="${escapeHtml(details.icao)}">
+          <div class="aviation-popup-metar-heading">Latest METAR</div>
+          <div class="aviation-popup-metar-status">Loading ${escapeHtml(details.icao)} observation…</div>
+        </section>`
+      : '';
+
+    if (details.category === 'Aerodrome') {
+      const expandedInformation = `<details class="aviation-popup-more">
+        <summary>More aerodrome information</summary>
+        ${description}
+        ${coordinates}
+      </details>`;
+      return `<article class="aviation-popup-card aviation-popup-aerodrome" style="--aviation-popup-accent: ${escapeHtml(details.accentColor || '#be123c')}">
+        <div class="aviation-popup-type">${escapeHtml(details.category)}</div>
+        <h3>${escapeHtml(details.name)}</h3>
+        <div class="aviation-popup-aerodrome-summary">${escapeHtml(details.aerodromeSummary || details.icao)}</div>
+        ${metar}
+        ${expandedInformation}
+      </article>`;
+    }
 
     return `<article class="aviation-popup-card" style="--aviation-popup-accent: ${escapeHtml(details.accentColor || '#0f766e')}">
       <div class="aviation-popup-type">${escapeHtml(details.category)}</div>
@@ -149,6 +223,93 @@
       ${description}
       ${coordinates}
     </article>`;
+  }
+
+  function formatMetarObservationTime(report) {
+    const timestamp = report?.reportTime || (Number.isFinite(Number(report?.obsTime))
+      ? new Date(Number(report.obsTime) * 1000).toISOString()
+      : '');
+    const date = new Date(timestamp);
+    if (!timestamp || Number.isNaN(date.getTime())) return 'Time unavailable';
+    const ageMinutes = Math.max(0, Math.round((Date.now() - date.getTime()) / 60000));
+    return `${date.toISOString().slice(0, 16).replace('T', ' ')} UTC · ${ageMinutes} min old`;
+  }
+
+  function formatPopupMetar(report) {
+    const category = String(report?.fltCat || 'N/A').toUpperCase();
+    const direction = Number.isFinite(Number(report?.wdir))
+      ? `${String(Math.round(Number(report.wdir))).padStart(3, '0')}°`
+      : String(report?.wdir || 'VRB');
+    const speed = Number(report?.wspd);
+    const gust = Number(report?.wgst);
+    const wind = Number.isFinite(speed)
+      ? `${direction} ${Math.round(speed)} kt${Number.isFinite(gust) ? ` G${Math.round(gust)} kt` : ''}`
+      : 'Not reported';
+    const visibility = report?.visib !== undefined && report?.visib !== null
+      ? `${report.visib} SM`
+      : 'Not reported';
+    const temperature = Number.isFinite(Number(report?.temp)) ? `${Math.round(Number(report.temp))} °C` : '—';
+    const dewPoint = Number.isFinite(Number(report?.dewp)) ? `${Math.round(Number(report.dewp))} °C` : '—';
+    const altimeterHpa = Number(report?.altim);
+    const altimeter = Number.isFinite(altimeterHpa)
+      ? `${altimeterHpa.toFixed(1)} hPa / ${(altimeterHpa * 0.029529983).toFixed(2)} inHg`
+      : 'Not reported';
+
+    return `<div class="aviation-popup-metar-summary">
+      <div class="aviation-popup-metar-topline">
+        <span class="aviation-popup-flight-category aviation-popup-flight-category-${escapeHtml(category.toLowerCase())}">${escapeHtml(category)}</span>
+        <span>${escapeHtml(formatMetarObservationTime(report))}</span>
+      </div>
+      <dl>
+        <dt>Wind</dt><dd>${escapeHtml(wind)}</dd>
+        <dt>Visibility</dt><dd>${escapeHtml(visibility)}</dd>
+        <dt>Temp / dew</dt><dd>${escapeHtml(`${temperature} / ${dewPoint}`)}</dd>
+        <dt>Altimeter</dt><dd>${escapeHtml(altimeter)}</dd>
+      </dl>
+      <code>${escapeHtml(report?.rawOb || 'Raw METAR unavailable')}</code>
+      <small>Situational awareness only. Verify official operational sources.</small>
+    </div>`;
+  }
+
+  async function loadPopupMetar(station, popup) {
+    const container = popup?.getElement?.()?.querySelector('.aviation-popup-metar');
+    if (!container || !/^[A-Z0-9]{4}$/.test(station)) return;
+    const cached = metarCache.get(station);
+    if (cached && Date.now() - cached.savedAt < METAR_CACHE_MAX_AGE_MS) {
+      container.innerHTML = `<div class="aviation-popup-metar-heading">Latest METAR</div>${formatPopupMetar(cached.report)}`;
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(`/api/weather/metar?ids=${encodeURIComponent(station)}&format=json`, {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = await response.json();
+      const report = Array.isArray(payload) ? payload[0] : payload;
+      if (!report?.rawOb) throw new Error('No current report');
+      metarCache.set(station, { report, savedAt: Date.now() });
+      if (popup !== state.popup) return;
+      const currentContainer = popup.getElement()?.querySelector('.aviation-popup-metar');
+      if (currentContainer) {
+        currentContainer.innerHTML = `<div class="aviation-popup-metar-heading">Latest METAR</div>${formatPopupMetar(report)}`;
+      }
+    } catch (error) {
+      if (popup !== state.popup) return;
+      const currentContainer = popup.getElement()?.querySelector('.aviation-popup-metar');
+      if (currentContainer) {
+        const message = error.name === 'AbortError'
+          ? 'METAR request timed out.'
+          : `No current METAR was found for ${station}.`;
+        currentContainer.innerHTML = `<div class="aviation-popup-metar-heading">Latest METAR</div><div class="aviation-popup-metar-status aviation-popup-metar-error">${escapeHtml(message)}</div>`;
+      }
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 
   function shouldHighlightFeature(details) {
@@ -223,6 +384,9 @@
       });
       state.popup = popup;
       popup.addTo(map);
+      if (details.category === 'Aerodrome' && details.icao) {
+        loadPopupMetar(details.icao, popup);
+      }
     });
 
     map.on('mousemove', (event) => {
@@ -364,13 +528,13 @@
     const airwaySources = [
       {
         id: 'aviation-airways-rnav',
-        data: './JS/geojson/airways_rnav.geojson?v=20261117a',
+        data: './JS/geojson/airways_rnav.geojson?v=20261123b',
         color: '#2563eb',
         dasharray: [1, 0]
       },
       {
         id: 'aviation-airways-conventional',
-        data: './JS/geojson/airways_conventional.geojson?v=20261117a',
+        data: './JS/geojson/airways_conventional.geojson?v=20261123b',
         color: '#111827',
         dasharray: [3, 2]
       }
@@ -455,6 +619,62 @@
         'text-halo-width': 1.8
       }
     }, 'fixes');
+  }
+
+  async function addAerodromeLayers(map) {
+    const sourceId = 'aviation-aerodromes';
+    if (!map.getSource(sourceId)) {
+      map.addSource(sourceId, {
+        type: 'geojson',
+        data: './JS/geojson/mexico_aerodromes.geojson?v=20261123b'
+      });
+    }
+
+    const symbolLoaded = await loadMapImage(
+      map,
+      'aviation-aerodrome-symbol',
+      './JS/svg/aerodrome-map-symbol.svg'
+    );
+
+    addTrackedLayer(map, {
+      id: 'aviation-aerodromes-point',
+      type: symbolLoaded ? 'symbol' : 'circle',
+      source: sourceId,
+      minzoom: 4.5,
+      layout: symbolLoaded ? {
+        visibility: visibilityFor('aerodromes'),
+        'icon-image': 'aviation-aerodrome-symbol',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 4.5, 0.38, 9, 0.52, 13, 0.65],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true
+      } : { visibility: visibilityFor('aerodromes') },
+      paint: symbolLoaded ? {} : {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 4.5, 3.5, 9, 6.5, 13, 8],
+        'circle-color': '#ffffff',
+        'circle-stroke-color': '#be123c',
+        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4.5, 1.5, 10, 2.5],
+        'circle-opacity': 0.94
+      }
+    }, 'aerodromes');
+
+    addTrackedLayer(map, {
+      id: 'aviation-aerodromes-label',
+      type: 'symbol',
+      source: sourceId,
+      minzoom: 6.5,
+      layout: {
+        visibility: visibilityFor('aerodromes'),
+        'text-field': ['coalesce', ['get', 'icao'], ''],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 6.5, 10, 11, 13],
+        'text-offset': [0, 1.15],
+        'text-allow-overlap': false
+      },
+      paint: {
+        'text-color': '#881337',
+        'text-halo-color': '#ffffff',
+        'text-halo-width': 1.8
+      }
+    }, 'aerodromes');
   }
 
   function convertVorData(records) {
@@ -639,7 +859,8 @@
           <span><i class="legend-swatch legend-airway"></i>RNAV</span>
           <span><i class="legend-swatch legend-conventional"></i>Conventional</span>
           <span><i class="legend-dot legend-vor"></i>VOR</span>
-          <span><i class="legend-dot legend-fix"></i>Fix</span>`;
+          <span><i class="legend-dot legend-fix"></i>Fix</span>
+          <span><i class="legend-dot legend-aerodrome"></i>Aerodrome</span>`;
         panel.appendChild(legend);
         container.appendChild(panel);
         this.update();
@@ -686,6 +907,11 @@
     } catch (error) {
       console.warn('AeroTrack VOR layer unavailable:', error);
     }
+    try {
+      await addAerodromeLayers(map);
+    } catch (error) {
+      console.warn('AeroTrack aerodrome layer unavailable:', error);
+    }
     addSelectionLayers(map);
     registerInteractions(map);
     applyVisibility();
@@ -698,6 +924,7 @@
     convertVorData,
     buildFeatureDetails,
     detailsHtml,
+    formatPopupMetar,
     shouldHighlightFeature,
     initialize,
     setEnabled,
