@@ -7,6 +7,56 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, 'traffic_info.js'), 'utf8');
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/aircraft-types.json'), 'utf8'));
 
+test('429 preserves aircraft and their details, waits for Retry-After and resumes', async () => {
+  let now = 1000;
+  let calls = 0;
+  let clears = 0;
+  const renders = [];
+  const notice = { hidden: true };
+  const details = { innerHTML: 'selected aircraft details' };
+  const replies = [
+    new Response(JSON.stringify({ ac: [{ hex: 'first' }] })),
+    new Response('{}', { status: 429, headers: { 'Retry-After': '45' } }),
+    new Response(JSON.stringify({ ac: [{ hex: 'second' }] })),
+    new Response(JSON.stringify({ error: 'Traffic trial budget exhausted' }), { status: 429 }),
+  ];
+  const context = vm.createContext({
+    Date: class extends Date { static now() { return now; } },
+    URLSearchParams,
+    fetch: async () => { calls++; return replies.shift(); },
+    document: { getElementById: id => ({
+      trafficRefreshNotice: notice, aircraftDetails: details
+    })[id] },
+    recordRender: ac => renders.push(ac[0].hex),
+    recordClear: () => { clears++; },
+  });
+  vm.runInContext(source.slice(0, source.indexOf('void loadAircraftTypeCatalog();')) + `
+    addAircraftMarkers = recordRender;
+    clearAircraftMarkers = recordClear;
+  `, context);
+  const update = () => vm.runInContext('updateAircraft({ lat: 20, lon: -89 })', context);
+  await update();
+  assert.equal(await update(), true);
+  assert.match(notice.textContent, /Traffic update pending/);
+  assert.equal(notice.hidden, false);
+  assert.equal(details.innerHTML, 'selected aircraft details');
+  assert.deepEqual(renders, ['first']);
+  now += 44_999;
+  await update();
+  assert.equal(calls, 2);
+  now++;
+  await update();
+  assert.deepEqual(renders, ['first', 'second']);
+  assert.equal(notice.hidden, true);
+  await update();
+  assert.match(notice.textContent, /trial limit reached/);
+  now += 120_000;
+  await update();
+  assert.equal(calls, 4);
+  assert.equal(clears, 0);
+  assert.equal(vm.runInContext("getTrafficRetryDelay('Thu, 01 Jan 1970 00:01:00 GMT', 1000)", context), 59_000);
+});
+
 for (const failure of [false, true]) {
   test(failure ? 'catalog network failure keeps code' : 'one subdirectory fetch enriches known types only', async () => {
     const details = {};

@@ -6,6 +6,9 @@ let uavSimulationElapsedSec = 0;
 let selectedAircraft = null;
 let isTrafficLoading = false;
 let expandedAircraftPopup = null;
+let trafficRetryAt = 0;
+let trafficUpdatePending = false;
+let trafficSession = 0;
 
 const TRAFFIC_REFRESH_MS = 15000;
 const TRAFFIC_CONFLICT_HORIZONTAL_NM = 5;
@@ -42,6 +45,13 @@ function setTrafficStatus(message, type = 'info') {
   if (!aircraftDetailsDiv) return;
 
   aircraftDetailsDiv.innerHTML = `<div class="traffic-status traffic-status-${type}">${message}</div>`;
+}
+
+function setTrafficRefreshNotice(message = '') {
+  const notice = document.getElementById('trafficRefreshNotice');
+  if (!notice) return;
+  notice.textContent = message;
+  notice.hidden = !message;
 }
 
 function setTrafficInfoHeading(aircraft = null) {
@@ -100,6 +110,8 @@ function setUavSimulationState(isActive) {
 }
 
 function stopTrafficTracking(message = 'Air traffic removed.') {
+  trafficSession++;
+  setTrafficRefreshNotice();
   if (trackingInterval) {
     clearInterval(trackingInterval);
     trackingInterval = null;
@@ -1240,6 +1252,8 @@ function centerMapOnUavSimulation() {
 }
 
 function loadBayraktarSimulation() {
+  trafficSession++;
+  setTrafficRefreshNotice();
   if (trackingInterval) {
     clearInterval(trackingInterval);
     trackingInterval = null;
@@ -1272,10 +1286,31 @@ function loadBayraktarSimulation() {
   }, UAV_SIM_REFRESH_MS);
 }
 
+function getTrafficRetryDelay(value, now = Date.now()) {
+  const header = value?.trim();
+  if (header && /^\d+$/.test(header)) {
+    const delay = Number(header) * 1000;
+    if (Number.isFinite(delay)) return delay;
+  } else if (header) {
+    const date = Date.parse(header);
+    if (Number.isFinite(date)) return Math.max(0, date - now);
+  }
+  return 60000;
+}
+
 async function fetchTrafficData(latitude, longitude) {
   const query = new URLSearchParams({ lat: latitude, lon: longitude });
   const response = await fetch(`/api/traffic?${query}`, { cache: 'no-store' });
 
+  if (response.status === 429) {
+    const retryAfter = response.headers.get('Retry-After');
+    const data = await response.json().catch(() => null);
+    return {
+      limited: true,
+      exhausted: !retryAfter && data?.error === 'Traffic trial budget exhausted',
+      retryDelay: getTrafficRetryDelay(retryAfter)
+    };
+  }
   if (!response.ok) {
     throw new Error(`Traffic service unavailable (HTTP ${response.status}).`);
   }
@@ -1284,21 +1319,42 @@ async function fetchTrafficData(latitude, longitude) {
 }
 
 async function updateAircraft(center) {
+  if (trafficUpdatePending) return true;
+  if (Date.now() < trafficRetryAt) {
+    setTrafficRefreshNotice(trafficRetryAt === Infinity
+      ? 'Traffic refresh paused — trial limit reached. Showing last known traffic if available.'
+      : 'Traffic update pending — showing last known traffic if available.');
+    return true;
+  }
+  const session = trafficSession;
+  trafficUpdatePending = true;
   const searchCenter = center || getTrafficSearchCenter();
-  setTrafficStatus(`Loading air traffic near ${searchCenter.source}...`, 'info');
 
   try {
     const data = await fetchTrafficData(searchCenter.lat, searchCenter.lon);
+    if (data.limited) trafficRetryAt = data.exhausted ? Infinity : Date.now() + data.retryDelay;
+    if (session !== trafficSession) return false;
+    if (data.limited) {
+      setTrafficRefreshNotice(data.exhausted
+        ? 'Traffic refresh paused — trial limit reached. Showing last known traffic if available.'
+        : 'Traffic update pending — showing last known traffic if available.');
+      return true;
+    }
+    setTrafficRefreshNotice();
     const aircraftData = Array.isArray(data.ac) ? data.ac : [];
     addAircraftMarkers(aircraftData, TRAFFIC_REFRESH_MS, data.simulated
       ? { type: 'simulation', message: 'SIMULATED TRAFFIC — local test only' }
       : null);
     return true;
   } catch (error) {
+    if (session !== trafficSession) return false;
     console.error(error);
+    setTrafficRefreshNotice();
     clearAircraftMarkers();
     setTrafficStatus(error.message, 'error');
     return false;
+  } finally {
+    trafficUpdatePending = false;
   }
 }
 
