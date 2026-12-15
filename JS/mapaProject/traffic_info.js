@@ -931,6 +931,16 @@ function trafficDetailSection(title, items) {
   return `<section class="traffic-detail-section"><h4>${escapeHtml(title)}</h4><div class="aircraft-detail-grid">${content}</div></section>`;
 }
 
+function aircraftTypeWakeItems(type) {
+  const labels = { L: 'L (Light)', M: 'M (Medium)', H: 'H (Heavy)', J: 'J (Super)' };
+  if (!Object.hasOwn(labels, type.wtcByType) || !type.sourceLabel ||
+      typeof type.source !== 'string' || !type.source.startsWith('https://')) return [];
+  return [
+    trafficDetailItem('WTC BY TYPE', labels[type.wtcByType]),
+    `<div><span>WTC REFERENCE</span><strong><a href="${escapeHtml(type.source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(type.sourceLabel)}</a></strong></div>`
+  ];
+}
+
 let aircraftTypes = new Map();
 let aircraftTypeCatalogLoad;
 
@@ -988,7 +998,8 @@ function updateAircraftDetails(aircraft) {
   const aircraftType = aircraftTypes.get(cleanText(aircraft.t).toUpperCase());
   const aircraftProfile = aircraftType ? trafficDetailSection('Aircraft profile', [
     trafficDetailItem('MANUFACTURER', aircraftType.manufacturer),
-    trafficDetailItem('MODEL', aircraftType.model)
+    trafficDetailItem('MODEL', aircraftType.model),
+    ...aircraftTypeWakeItems(aircraftType)
   ]) : '';
 
   const position = trafficDetailSection('Position', [

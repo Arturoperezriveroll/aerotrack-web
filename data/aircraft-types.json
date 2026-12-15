@@ -3,5 +3,6 @@
   {"designator":"A20N","displayName":"Airbus A320neo","manufacturer":"Airbus","model":"A320neo","source":"https://www.faa.gov/regulations_policies/orders_notices/index.cfm/go/document.current/documentNumber/7360.1"},
   {"designator":"B738","displayName":"Boeing 737-800","manufacturer":"Boeing","model":"737-800","source":"https://www.faa.gov/regulations_policies/orders_notices/index.cfm/go/document.current/documentNumber/7360.1"},
   {"designator":"B39M","displayName":"Boeing 737 MAX 9","manufacturer":"Boeing","model":"737 MAX 9","source":"https://www.faa.gov/regulations_policies/orders_notices/index.cfm/go/document.current/documentNumber/7360.1"},
-  {"designator":"C172","displayName":"Cessna 172","manufacturer":"Cessna","model":"172","source":"https://www.faa.gov/regulations_policies/orders_notices/index.cfm/go/document.current/documentNumber/7360.1"}
+  {"designator":"C172","displayName":"Cessna 172","manufacturer":"Cessna","model":"172","source":"https://www.faa.gov/regulations_policies/orders_notices/index.cfm/go/document.current/documentNumber/7360.1"},
+  {"designator":"B772","displayName":"Boeing 777-200","manufacturer":"Boeing","model":"777-200","source":"https://www.faa.gov/documentLibrary/media/Order/FAA_Order_JO_7360.1K_Aircraft_Type_Designators.pdf#page=24","sourceLabel":"FAA JO 7360.1K","wtcByType":"H"}
 ]

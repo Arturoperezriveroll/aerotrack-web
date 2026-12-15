@@ -7,6 +7,34 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, 'traffic_info.js'), 'utf8');
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/aircraft-types.json'), 'utf8'));
 
+test('B772 shows sourced type WTC without changing reported WTC or marker size', async () => {
+  const details = {};
+  const context = vm.createContext({
+    URL,
+    document: {
+      baseURI: 'http://localhost:8080/',
+      getElementById: id => id === 'aircraftDetails' ? details : null,
+    },
+    fetch: async () => ({ ok: true, json: async () => catalog }),
+  });
+  const size = await vm.runInContext(source.slice(0, source.indexOf('void loadAircraftTypeCatalog();')) + `
+    (async () => {
+      await loadAircraftTypeCatalog();
+      const aircraft = { hex: 'abc123', t: 'B772', category: 'A5', type: 'adsb_icao' };
+      updateAircraftDetails(aircraft);
+      return getAircraftWakeSize(aircraft);
+    })();
+  `, context);
+  assert.equal(size, null);
+  assert.match(details.innerHTML, /ADS-B CATEGORY<\/span><strong>A5<\/strong>/);
+  assert.match(details.innerHTML, /WTC<\/span><strong>UNK<\/strong>/);
+  assert.match(details.innerHTML, /Aircraft profile/);
+  assert.match(details.innerHTML, /MANUFACTURER<\/span><strong>Boeing<\/strong>/);
+  assert.match(details.innerHTML, /MODEL<\/span><strong>777-200<\/strong>/);
+  assert.match(details.innerHTML, /WTC BY TYPE<\/span><strong>H \(Heavy\)<\/strong>/);
+  assert.match(details.innerHTML, /href="https:\/\/www\.faa\.gov\/[^"]+"[^>]*>FAA JO 7360\.1K<\/a>/);
+});
+
 test('429 preserves aircraft and their details, waits for Retry-After and resumes', async () => {
   let now = 1000;
   let calls = 0;
