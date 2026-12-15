@@ -48,7 +48,9 @@ For local development, Compose mounts the existing `config.local.js` without bak
 
 In Compose, Nginx forwards `GET /api/traffic?lat=20.936&lon=-89.659` to the private Node service. It returns simulated traffic only and does not need credentials. The backend can also run independently on localhost with `node backend/traffic.cjs` (port 8090).
 
-For a future LAN deployment, Apache should proxy only `/api/traffic` to the Node service on loopback. Set `TRAFFIC_MODE=rapidapi` and supply `ADSB_RAPIDAPI_KEY` only in that service's private environment outside the web root. Without a key, live mode refuses to start; upstream errors do not fall back to simulated data. Before enabling the paid integration, verify the plan quota and add request limits appropriate for the LAN. Do not publish this proxy openly.
+For a future LAN deployment, Apache should proxy only `/api/traffic` to the Node service on loopback. Set `TRAFFIC_MODE=rapidapi` and `ADSB_RAPIDAPI_KEY_FILE` to a private credential file outside the web root. Without a key, live mode refuses to start; upstream errors do not fall back to simulated data. Do not publish this proxy openly.
+
+The live trial shares a 60-second cache by coordinates rounded to 0.1°, allows one upstream call per minute globally per backend, and caps the trial at 20 attempts, including upstream failures. Run only one backend instance per budget file. The counter survives restarts: Docker live mode uses the `traffic-budget` volume. For systemd use a writable `StateDirectory=` and point `TRAFFIC_BUDGET_FILE` there. Keep that state when updating; there is no automatic reset. These limits do not include calls from other installations or API clients.
 
 The experimental `navcalc-c` command-line project is not required by the web app and is not built into this container.
 

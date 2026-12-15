@@ -1,5 +1,8 @@
 const { createServer } = require('node:http');
 const { readFileSync } = require('node:fs');
+const { homedir } = require('node:os');
+const { join } = require('node:path');
+const { createTrafficBudget, TrafficLimitError } = require('./traffic-budget.cjs');
 
 function coordinate(params, name, limit) {
   const values = params.getAll(name);
@@ -41,7 +44,11 @@ function createTrafficServer(getTraffic = simulateTraffic) {
     if (lat === null || lon === null) return send(400, { error: 'Invalid coordinates' });
     try {
       send(200, await getTraffic(lat, lon));
-    } catch {
+    } catch (error) {
+      if (error instanceof TrafficLimitError) {
+        if (error.retryAfter) res.setHeader('Retry-After', String(error.retryAfter));
+        return send(429, { error: error.message });
+      }
       send(502, { error: 'Traffic service unavailable' });
     }
   });
@@ -54,8 +61,10 @@ if (require.main === module) {
   if (!['simulated', 'rapidapi'].includes(mode)) throw new Error('Invalid TRAFFIC_MODE');
   const keyFile = process.env.ADSB_RAPIDAPI_KEY_FILE;
   const getTraffic = mode === 'rapidapi'
-    ? require('./rapidapi.cjs').createRapidApiTraffic({
+    ? createTrafficBudget(require('./rapidapi.cjs').createRapidApiTraffic({
       key: keyFile ? readFileSync(keyFile, 'utf8') : process.env.ADSB_RAPIDAPI_KEY
+    }), {
+      stateFile: process.env.TRAFFIC_BUDGET_FILE || join(homedir(), '.aerotrack', 'traffic-budget.json')
     })
     : simulateTraffic;
   createTrafficServer(getTraffic).listen(port, host, () => console.log(`Traffic (${mode}) listening on ${host}:${port}`));

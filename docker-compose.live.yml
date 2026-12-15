@@ -3,9 +3,15 @@ services:
     environment:
       TRAFFIC_MODE: rapidapi
       ADSB_RAPIDAPI_KEY_FILE: /run/secrets/aerotrack_rapidapi_key
+      TRAFFIC_BUDGET_FILE: /var/lib/aerotrack/traffic-budget.json
+    volumes:
+      - traffic-budget:/var/lib/aerotrack
     secrets:
       - aerotrack_rapidapi_key
 
 secrets:
   aerotrack_rapidapi_key:
     file: "${AEROTRACK_RAPIDAPI_KEY_FILE:?Set the path to the private key file}"
+
+volumes:
+  traffic-budget:
