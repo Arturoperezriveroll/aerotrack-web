@@ -271,16 +271,17 @@ function getAirlineIdentityHtml(aircraft, logoClass = 'traffic-airline-logo') {
   return code ? `<span class="traffic-airline-code" aria-label="Airline ICAO code ${escapeHtml(code)}">${escapeHtml(code)}</span>` : '';
 }
 
-function getAircraftWakeSize(aircraft) {
-  const explicit = cleanText(
-    aircraft?.wake_category ?? aircraft?.wakeCategory ?? aircraft?.wake ?? aircraft?.wtc
-  ).toUpperCase();
-  if (/^[LMHJ]$/.test(explicit)) return explicit === 'J' ? 'H' : explicit;
+function getAircraftWakeCategory(aircraft) {
+  // ADS-B Exchange v2 documents category as emitter category, not WTC.
+  // Only our controlled simulation currently defines an explicit WTC field.
+  if (aircraft?.type !== 'simulation') return null;
+  const wtc = cleanText(aircraft.wtc).toUpperCase();
+  return /^[LMHJ]$/.test(wtc) ? wtc : null;
+}
 
-  const emitterCategory = cleanText(aircraft?.category).toUpperCase();
-  if (emitterCategory === 'A1') return 'L';
-  if (emitterCategory === 'A5') return 'H';
-  return 'M';
+function getAircraftWakeSize(aircraft) {
+  const wtc = getAircraftWakeCategory(aircraft);
+  return wtc === 'J' ? 'H' : wtc;
 }
 
 function isAircraftOnGround(aircraft) {
@@ -918,6 +919,29 @@ function trafficDetailSection(title, items) {
   return `<section class="traffic-detail-section"><h4>${escapeHtml(title)}</h4><div class="aircraft-detail-grid">${content}</div></section>`;
 }
 
+let aircraftTypes = new Map();
+let aircraftTypeCatalogLoad;
+
+function loadAircraftTypeCatalog() {
+  aircraftTypeCatalogLoad ??= (async () => {
+    try {
+      const response = await fetch(new URL('./data/aircraft-types.json', document.baseURI));
+      if (!response.ok) return;
+      const entries = await response.json();
+      if (!Array.isArray(entries)) return;
+      aircraftTypes = new Map(entries
+        .filter(entry => typeof entry?.designator === 'string' &&
+          typeof entry.manufacturer === 'string' && entry.manufacturer.trim() &&
+          typeof entry.model === 'string' && entry.model.trim())
+        .map(entry => [entry.designator.trim().toUpperCase(), entry]));
+    } catch {
+      return; // The incoming code remains usable without the catalog.
+    }
+    if (selectedAircraft) updateAircraftDetails(selectedAircraft);
+  })();
+  return aircraftTypeCatalogLoad;
+}
+
 function updateAircraftDetails(aircraft) {
   selectedAircraft = aircraft;
   setTrafficInfoHeading(aircraft);
@@ -941,14 +965,20 @@ function updateAircraftDetails(aircraft) {
 
   const identification = trafficDetailSection('Identification', [
     trafficDetailItem('CALLSIGN', cleanText(aircraft.flight) || getAircraftName(aircraft)),
-    trafficDetailItem('AIRCRAFT', cleanText(aircraft.t)),
+    trafficDetailItem('ICAO TYPE DESIGNATOR', aircraft.t),
     trafficDetailItem('REGISTRATION', cleanText(aircraft.r)),
-    trafficDetailItem('CATEGORY', cleanText(aircraft.category)),
-    trafficDetailItem('WAKE SIZE', getAircraftWakeSize(aircraft)),
+    trafficDetailItem('ADS-B CATEGORY', cleanText(aircraft.category)),
+    trafficDetailItem('WTC', getAircraftWakeCategory(aircraft) ?? 'UNK'),
     trafficDetailItem('SQUAWK', cleanText(aircraft.squawk)),
     trafficDetailItem('ICAO HEX', cleanText(aircraft.hex)),
     trafficDetailItem('SOURCE', cleanText(aircraft.type))
   ]);
+  const aircraftType = aircraftTypes.get(cleanText(aircraft.t).toUpperCase());
+  const aircraftProfile = aircraftType ? trafficDetailSection('Aircraft profile', [
+    trafficDetailItem('MANUFACTURER', aircraftType.manufacturer),
+    trafficDetailItem('MODEL', aircraftType.model)
+  ]) : '';
+
   const position = trafficDetailSection('Position', [
     trafficDetailItem('LATITUDE', formatTrafficNumber(aircraft.lat, 5, '°')),
     trafficDetailItem('LONGITUDE', formatTrafficNumber(aircraft.lon, 5, '°')),
@@ -997,7 +1027,7 @@ function updateAircraftDetails(aircraft) {
 
   aircraftDetailsDiv.innerHTML = `
     <div class="traffic-aircraft-details">
-      ${identification}${position}${movement}${navigation}${status}
+      ${identification}${aircraftProfile}${position}${movement}${navigation}${status}
       ${qualityItems ? `<details class="traffic-quality-details"><summary>Data quality</summary><div class="aircraft-detail-grid">${qualityItems}</div></details>` : ''}
     </div>
   `;
@@ -1045,7 +1075,8 @@ function addAircraftMarkers(aircraftData, refreshMs = TRAFFIC_REFRESH_MS, traffi
       aircraft._trafficConflicts = conflictLookup.get(aircraft) || [];
       const markerElement = document.createElement('div');
       markerElement.className = 'aircraft-marker';
-      markerElement.classList.add(`aircraft-marker-size-${getAircraftWakeSize(aircraft).toLowerCase()}`);
+      const wakeSize = getAircraftWakeSize(aircraft);
+      markerElement.classList.add(`aircraft-marker-size-${wakeSize?.toLowerCase() ?? 'neutral'}`);
       markerElement.classList.toggle('aircraft-marker-conflict', aircraft._trafficConflicts.length > 0);
       markerElement.classList.toggle('aircraft-marker-test', isTestAircraft(aircraft));
       markerElement.classList.toggle('aircraft-marker-uav', isUavSimulation(aircraft));
@@ -1270,6 +1301,8 @@ async function updateAircraft(center) {
     return false;
   }
 }
+
+void loadAircraftTypeCatalog();
 
 document.getElementById('startTrackingFlights').addEventListener('click', function () {
   if (isTrafficLoading) return;

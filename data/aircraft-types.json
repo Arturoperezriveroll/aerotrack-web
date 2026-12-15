@@ -1,0 +1,7 @@
+[
+  {"designator":"A320","displayName":"Airbus A320","manufacturer":"Airbus","model":"A320","source":"https://www.faa.gov/regulations_policies/orders_notices/index.cfm/go/document.current/documentNumber/7360.1"},
+  {"designator":"A20N","displayName":"Airbus A320neo","manufacturer":"Airbus","model":"A320neo","source":"https://www.faa.gov/regulations_policies/orders_notices/index.cfm/go/document.current/documentNumber/7360.1"},
+  {"designator":"B738","displayName":"Boeing 737-800","manufacturer":"Boeing","model":"737-800","source":"https://www.faa.gov/regulations_policies/orders_notices/index.cfm/go/document.current/documentNumber/7360.1"},
+  {"designator":"B39M","displayName":"Boeing 737 MAX 9","manufacturer":"Boeing","model":"737 MAX 9","source":"https://www.faa.gov/regulations_policies/orders_notices/index.cfm/go/document.current/documentNumber/7360.1"},
+  {"designator":"C172","displayName":"Cessna 172","manufacturer":"Cessna","model":"172","source":"https://www.faa.gov/regulations_policies/orders_notices/index.cfm/go/document.current/documentNumber/7360.1"}
+]

@@ -8,10 +8,9 @@ fi
 
 : "${MAPBOX_ACCESS_TOKEN:=}"
 : "${MAPBOX_STYLE:=mapbox://styles/mapbox/outdoors-v12}"
-: "${ADSB_RAPIDAPI_KEY:=}"
 
-export MAPBOX_ACCESS_TOKEN MAPBOX_STYLE ADSB_RAPIDAPI_KEY
+export MAPBOX_ACCESS_TOKEN MAPBOX_STYLE
 
-envsubst '${MAPBOX_ACCESS_TOKEN} ${MAPBOX_STYLE} ${ADSB_RAPIDAPI_KEY}' \
+envsubst '${MAPBOX_ACCESS_TOKEN} ${MAPBOX_STYLE}' \
   < /opt/aerotrack/config.local.js.template \
   > /usr/share/nginx/html/config.local.js

@@ -44,7 +44,11 @@ Use the **Aviation** control on the map to display optional airspace, airway, VO
 
 To stop it, run `docker compose down`. Change `AEROTRACK_PORT` in `.env` if port 8080 is already in use.
 
-For local development, Compose mounts the existing `config.local.js` into the container and does not bake it into the image. If the image is run without Compose, `MAPBOX_ACCESS_TOKEN`, `MAPBOX_STYLE`, and `ADSB_RAPIDAPI_KEY` are used to generate that browser-facing file at startup. Browser-side API credentials are visible to anyone using the web app, so restrict the keys by allowed origin and API permissions where the provider supports it.
+For local development, Compose mounts the existing `config.local.js` without baking it into the image. That file is browser-facing: keep only Mapbox browser settings there, never a traffic API key. Without the local file, the image generates it from `MAPBOX_ACCESS_TOKEN` and `MAPBOX_STYLE`.
+
+In Compose, Nginx forwards `GET /api/traffic?lat=20.936&lon=-89.659` to the private Node service. It returns simulated traffic only and does not need credentials. The backend can also run independently on localhost with `node backend/traffic.cjs` (port 8090).
+
+For a future LAN deployment, Apache should proxy only `/api/traffic` to the Node service on loopback. Set `TRAFFIC_MODE=rapidapi` and supply `ADSB_RAPIDAPI_KEY` only in that service's private environment outside the web root. Without a key, live mode refuses to start; upstream errors do not fall back to simulated data. Before enabling the paid integration, verify the plan quota and add request limits appropriate for the LAN. Do not publish this proxy openly.
 
 The experimental `navcalc-c` command-line project is not required by the web app and is not built into this container.
 

@@ -943,7 +943,12 @@ h3 {
   display: flex;
 }
 
-/* Traffic symbol size inferred from explicit wake data or ADS-B emitter category. */
+/* Icon sizing is presentation only; unknown WTC uses a neutral size. */
+.aircraft-marker.aircraft-marker-size-neutral {
+  width: 22px;
+  height: 22px;
+}
+
 .aircraft-marker.aircraft-marker-size-l {
   width: 18px;
   height: 18px;

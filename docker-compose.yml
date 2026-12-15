@@ -1,5 +1,7 @@
 services:
   aerotrack:
+    depends_on:
+      - traffic
     build:
       context: .
     ports:
@@ -7,7 +9,14 @@ services:
     environment:
       MAPBOX_ACCESS_TOKEN: "${MAPBOX_ACCESS_TOKEN:-}"
       MAPBOX_STYLE: "${MAPBOX_STYLE:-mapbox://styles/mapbox/outdoors-v12}"
-      ADSB_RAPIDAPI_KEY: "${ADSB_RAPIDAPI_KEY:-}"
     volumes:
       - ./config.local.js:/opt/aerotrack/runtime-config.local.js:ro
+    restart: unless-stopped
+  traffic:
+    image: node:22-alpine
+    command: ["node", "/app/traffic.cjs"]
+    environment:
+      TRAFFIC_HOST: "0.0.0.0"
+    volumes:
+      - ./backend:/app:ro
     restart: unless-stopped
