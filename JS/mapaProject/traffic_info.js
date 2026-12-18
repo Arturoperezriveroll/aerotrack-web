@@ -1328,7 +1328,8 @@ function getTrafficRetryDelay(value, now = Date.now()) {
 
 async function fetchTrafficData(latitude, longitude) {
   const query = new URLSearchParams({ lat: latitude, lon: longitude });
-  const response = await fetch(`/api/traffic?${query}`, { cache: 'no-store' });
+  const apiOrigin = window.AEROTRACK_CONFIG?.apiOrigin || '';
+  const response = await fetch(`${apiOrigin}/api/traffic?${query}`, { cache: 'no-store' });
 
   if (response.status === 429) {
     const retryAfter = response.headers.get('Retry-After');

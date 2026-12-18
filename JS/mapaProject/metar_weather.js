@@ -142,7 +142,8 @@
     const timeout = setTimeout(() => controller.abort(), 12000);
 
     try {
-      const response = await fetch(`/api/weather/metar?ids=${encodeURIComponent(normalizedStation)}&format=json`, {
+      const apiOrigin = window.AEROTRACK_CONFIG?.apiOrigin || '';
+      const response = await fetch(`${apiOrigin}/api/weather/metar?ids=${encodeURIComponent(normalizedStation)}&format=json`, {
         headers: { Accept: 'application/json' },
         cache: 'no-store',
         signal: controller.signal

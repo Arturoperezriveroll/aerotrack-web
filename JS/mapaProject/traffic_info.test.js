@@ -7,6 +7,25 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, 'traffic_info.js'), 'utf8');
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/aircraft-types.json'), 'utf8'));
 
+test('localhost uses the same-origin simulated API when no hosted origin is configured', async () => {
+  const requests = [];
+  const context = vm.createContext({
+    window: {},
+    URLSearchParams,
+    fetch: async (url) => {
+      requests.push(url);
+      return new Response(JSON.stringify({ simulated: true, ac: [{ flight: 'SIM001', t: 'A320' }] }));
+    }
+  });
+  const result = await vm.runInContext(
+    source.slice(0, source.indexOf('void loadAircraftTypeCatalog();')) +
+    '\nfetchTrafficData(20.936, -89.659);', context
+  );
+  assert.deepEqual(requests, ['/api/traffic?lat=20.936&lon=-89.659']);
+  assert.equal(result.simulated, true);
+  assert.equal(result.ac[0].flight, 'SIM001');
+});
+
 test('B772 shows sourced type WTC without changing reported WTC or marker size', async () => {
   const details = { querySelectorAll: () => [] };
   const context = vm.createContext({
@@ -51,7 +70,12 @@ test('429 preserves aircraft and their details, waits for Retry-After and resume
   const context = vm.createContext({
     Date: class extends Date { static now() { return now; } },
     URLSearchParams,
-    fetch: async () => { calls++; return replies.shift(); },
+    window: { AEROTRACK_CONFIG: { apiOrigin: 'https://api.example.test' } },
+    fetch: async url => {
+      assert.equal(url, 'https://api.example.test/api/traffic?lat=20&lon=-89');
+      calls++;
+      return replies.shift();
+    },
     document: { getElementById: id => ({
       trafficRefreshNotice: notice, aircraftDetails: details
     })[id] },

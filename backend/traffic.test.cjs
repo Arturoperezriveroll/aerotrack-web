@@ -51,3 +51,42 @@ test('localhost traffic endpoint validates before calling its data source', asyn
   assert.equal(unavailable.status, 502);
   assert.deepEqual(await unavailable.json(), { error: 'Traffic service unavailable' });
 });
+
+test('Pages origin can read traffic and METAR and invalid stations never reach the provider', async t => {
+  const origin = 'https://example.github.io';
+  const calls = [];
+  const report = { icaoId: 'MMMD', rawOb: 'METAR MMMD example' };
+  const server = createTrafficServer(simulateTraffic, {
+    webOrigin: origin,
+    getMetar: async station => {
+      calls.push(station);
+      return [report];
+    }
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const headers = { Origin: origin };
+
+  const traffic = await fetch(`${base}/api/traffic?lat=20&lon=-89`, { headers });
+  assert.equal(traffic.headers.get('access-control-allow-origin'), origin);
+  assert.equal(traffic.headers.get('access-control-expose-headers'), 'Retry-After');
+  assert.deepEqual(await traffic.json(), simulateTraffic(20, -89));
+
+  const invalid = await fetch(`${base}/api/weather/metar?ids=MMMD&ids=MMPQ`, { headers });
+  assert.equal(invalid.status, 400);
+  assert.deepEqual(calls, []);
+
+  const weather = await fetch(`${base}/api/weather/metar?ids=MMMD`, { headers });
+  assert.equal(weather.status, 200);
+  assert.equal(weather.headers.get('vary'), 'Origin');
+  assert.equal(weather.headers.get('access-control-allow-origin'), origin);
+  assert.deepEqual(await weather.json(), [report]);
+  assert.deepEqual(calls, ['MMMD']);
+
+  const otherOrigin = await fetch(`${base}/api/traffic?lat=20&lon=-89`, {
+    headers: { Origin: 'https://other.example' }
+  });
+  assert.equal(otherOrigin.headers.get('access-control-allow-origin'), null);
+});
