@@ -39,7 +39,9 @@
       document.querySelector('main').style.width = '300px';
     }
     if (new URLSearchParams(location.search).has('expanded')) {
-      document.querySelectorAll('details[data-section]').forEach(section => section.open = true);
+      loadAircraftTypeCatalog().then(() => {
+        document.querySelectorAll('details[data-section]').forEach(section => section.open = true);
+      });
     }
   </script>
 </body>

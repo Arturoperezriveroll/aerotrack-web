@@ -4396,7 +4396,7 @@ h3 {
 }
 
 /* Selected flight: responsive to the actual panel width. */
-.mapboxDetails:has(.traffic-flight-header) > h3 { display: none; }
+.mapboxDetails:has(.traffic-flight-header) > #trafficInfoHeading { display: none; }
 .traffic-aircraft-details { gap: 5px; }
 .traffic-flight-header {
   padding: 8px 10px;
