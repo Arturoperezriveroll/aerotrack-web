@@ -99,12 +99,24 @@ if (require.main === module) {
     }
   }
   if (!['simulated', 'rapidapi'].includes(mode)) throw new Error('Invalid TRAFFIC_MODE');
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const stateFile = process.env.TRAFFIC_BUDGET_FILE;
+  let reserve;
+  if (mode === 'rapidapi') {
+    if (redisUrl || redisToken) {
+      reserve = require('./traffic-budget-redis.cjs').createRedisReservation({ url: redisUrl, token: redisToken });
+    } else if (process.env.RENDER === 'true' && !stateFile) {
+      throw new Error('RapidAPI mode on Render requires Redis or a state file on a persistent disk');
+    }
+  }
   const keyFile = process.env.ADSB_RAPIDAPI_KEY_FILE;
   const getTraffic = mode === 'rapidapi'
     ? createTrafficBudget(require('./rapidapi.cjs').createRapidApiTraffic({
       key: keyFile ? readFileSync(keyFile, 'utf8') : process.env.ADSB_RAPIDAPI_KEY
     }), {
-      stateFile: process.env.TRAFFIC_BUDGET_FILE || join(homedir(), '.aerotrack', 'traffic-budget.json')
+      reserve,
+      stateFile: stateFile || join(homedir(), '.aerotrack', 'traffic-budget.json')
     })
     : simulateTraffic;
   createTrafficServer(getTraffic, { webOrigin })

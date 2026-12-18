@@ -11,7 +11,7 @@ class TrafficLimitError extends Error {
   }
 }
 
-function createTrafficBudget(provider, { stateFile, now = Date.now }) {
+function createFileReservation(stateFile, now) {
   let state = { count: 0, lastCallAt: null };
   try {
     state = JSON.parse(readFileSync(stateFile, 'utf8'));
@@ -23,18 +23,8 @@ function createTrafficBudget(provider, { stateFile, now = Date.now }) {
         !Number.isSafeInteger(state.lastCallAt) || state.lastCallAt < 0)) {
     throw new Error('Invalid traffic budget state');
   }
-  const cache = new Map();
-  const pending = new Map();
-
-  return async (lat, lon) => {
+  return () => {
     const time = now();
-    const zoneLat = Math.round(lat * 10) / 10;
-    const zoneLon = Math.round(lon * 10) / 10;
-    const zone = `${zoneLat},${zoneLon}`;
-    for (const [key, entry] of cache) if (entry.until <= time) cache.delete(key);
-    if (cache.has(zone)) return cache.get(zone).data;
-    if (pending.has(zone)) return pending.get(zone);
-
     if (state.count >= MAX_CALLS) throw new TrafficLimitError('Traffic trial budget exhausted');
     const remaining = state.lastCallAt === null ? 0 : WINDOW_MS - (time - state.lastCallAt);
     if (remaining > 0) {
@@ -47,7 +37,23 @@ function createTrafficBudget(provider, { stateFile, now = Date.now }) {
     writeFileSync(stateFile + '.tmp', JSON.stringify(next), { mode: 0o600 });
     renameSync(stateFile + '.tmp', stateFile);
     state = next;
-    const refresh = Promise.resolve().then(() => provider(zoneLat, zoneLon))
+  };
+}
+
+function createTrafficBudget(provider, { stateFile, now = Date.now, reserve = createFileReservation(stateFile, now) }) {
+  const cache = new Map();
+  const pending = new Map();
+
+  return async (lat, lon) => {
+    const time = now();
+    const zoneLat = Math.round(lat * 10) / 10;
+    const zoneLon = Math.round(lon * 10) / 10;
+    const zone = `${zoneLat},${zoneLon}`;
+    for (const [key, entry] of cache) if (entry.until <= time) cache.delete(key);
+    if (cache.has(zone)) return cache.get(zone).data;
+    if (pending.has(zone)) return pending.get(zone);
+
+    const refresh = Promise.resolve().then(reserve).then(() => provider(zoneLat, zoneLon))
       .then(data => {
         cache.set(zone, { data, until: now() + WINDOW_MS });
         return data;
@@ -57,4 +63,4 @@ function createTrafficBudget(provider, { stateFile, now = Date.now }) {
   };
 }
 
-module.exports = { createTrafficBudget, TrafficLimitError };
+module.exports = { createTrafficBudget, TrafficLimitError, MAX_CALLS, WINDOW_MS };
