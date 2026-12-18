@@ -774,6 +774,7 @@ function getAircraftPopupHtml(aircraft) {
 }
 
 function formatTrafficNumber(value, decimals = 0, suffix = '') {
+  if (!hasValue(value)) return '';
   const numericValue = Number(value);
   if (!Number.isFinite(numericValue)) return '';
   return `${numericValue.toLocaleString('en-US', {
@@ -789,6 +790,7 @@ function formatTrafficAltitude(value) {
 }
 
 function formatTrafficRate(value) {
+  if (!hasValue(value)) return '';
   const numericValue = Number(value);
   if (!Number.isFinite(numericValue)) return '';
   const trend = numericValue > 50 ? ' ↑' : numericValue < -50 ? ' ↓' : ' —';
@@ -797,6 +799,7 @@ function formatTrafficRate(value) {
 }
 
 function formatTrafficHeading(value) {
+  if (!hasValue(value)) return '';
   const numericValue = Number(value);
   if (!Number.isFinite(numericValue)) return '';
   return `${String(Math.round(numericValue)).padStart(3, '0')}°`;
@@ -807,17 +810,37 @@ function trafficDetailItem(label, value, className = '') {
   return `<div${className ? ` class="${className}"` : ''}><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`;
 }
 
-function trafficDetailSection(title, items) {
+function trafficDetailSection(title, items, openSections = new Set()) {
   const content = items.filter(Boolean).join('');
   if (!content) return '';
-  return `<section class="traffic-detail-section"><h4>${escapeHtml(title)}</h4><div class="aircraft-detail-grid">${content}</div></section>`;
+  return `<details class="traffic-detail-section" data-section="${escapeHtml(title)}"${openSections.has(title) ? ' open' : ''}><summary>${escapeHtml(title)}</summary><div class="aircraft-detail-grid">${content}</div></details>`;
+}
+
+let trafficTypeCatalog = new Map();
+async function loadTrafficTypeCatalog() {
+  try {
+    const result = await fetch(new URL('./data/aircraft-types.json', document.baseURI));
+    if (!result.ok) return;
+    const entries = await result.json();
+    if (!Array.isArray(entries)) return;
+    trafficTypeCatalog = new Map(entries.filter(entry => typeof entry.designator === 'string' &&
+      typeof entry.displayName === 'string').map(entry => [entry.designator.trim().toUpperCase(), entry]));
+    if (selectedAircraft) updateAircraftDetails(selectedAircraft);
+  } catch { /* Keep the received designator if the local catalog is unavailable. */ }
 }
 
 function updateAircraftDetails(aircraft) {
+  const sameAircraft = !!selectedAircraft && cleanText(selectedAircraft.hex) === cleanText(aircraft.hex);
   selectedAircraft = aircraft;
 
   const aircraftDetailsDiv = document.getElementById('aircraftDetails');
   if (!aircraftDetailsDiv) return;
+  const openSections = new Set(sameAircraft
+    ? Array.from(aircraftDetailsDiv.querySelectorAll('details[data-section][open]'), node => node.dataset.section)
+    : []);
+  const typeCode = cleanText(aircraft.t);
+  const profile = trafficTypeCatalog.get(typeCode.toUpperCase());
+  const model = profile ? `${profile.displayName} (${typeCode.toUpperCase()})` : typeCode || 'Unknown aircraft type';
 
   const navModes = Array.isArray(aircraft.nav_modes)
     ? aircraft.nav_modes.map(mode => cleanText(mode).toUpperCase()).filter(Boolean).join(' · ')
@@ -829,52 +852,60 @@ function updateAircraftDetails(aircraft) {
     : '';
   const freshness = Number.isFinite(aircraft.seen_pos)
     ? `${formatTrafficNumber(aircraft.seen_pos, 1, ' s ago')}`
-    : Number.isFinite(aircraft.seen)
-      ? `${formatTrafficNumber(aircraft.seen, 1, ' s ago')}`
-      : '';
+    : '';
+
+  const baroAltitude = isAircraftOnGround(aircraft) ? 'GND' : formatTrafficAltitude(aircraft.alt_baro);
+  const groundSpeed = formatTrafficNumber(aircraft.gs, 0, ' kt');
+  const track = formatTrafficHeading(aircraft.track);
+  const summary = [
+    trafficDetailItem('BARO ALT', baroAltitude || '—'),
+    trafficDetailItem('GROUND SPEED', groundSpeed || '—'),
+    trafficDetailItem('TRACK', track || '—'),
+    trafficDetailItem('POSITION AGE', freshness || '—')
+  ].join('');
 
   const identification = trafficDetailSection('Identification', [
     trafficDetailItem('CALLSIGN', cleanText(aircraft.flight) || getAircraftName(aircraft)),
-    trafficDetailItem('AIRCRAFT', cleanText(aircraft.t)),
+    trafficDetailItem('ICAO TYPE DESIGNATOR', typeCode),
     trafficDetailItem('REGISTRATION', cleanText(aircraft.r)),
-    trafficDetailItem('CATEGORY', cleanText(aircraft.category)),
+    trafficDetailItem('ADS-B CATEGORY', cleanText(aircraft.category)),
+    trafficDetailItem('WTC', aircraft.type === 'simulation' && ['L','M','H','J'].includes(aircraft.wtc) ? aircraft.wtc : 'UNK'),
+    trafficDetailItem('MANUFACTURER', profile?.manufacturer),
+    trafficDetailItem('MODEL', profile?.model),
+    trafficDetailItem('WTC BY TYPE', profile?.wtcByType === 'H' ? 'H (Heavy)' : ''),
+    trafficDetailItem('WTC REFERENCE', profile?.wtcByType === 'H' ? profile.sourceLabel : ''),
     trafficDetailItem('SQUAWK', cleanText(aircraft.squawk)),
     trafficDetailItem('ICAO HEX', cleanText(aircraft.hex)),
     trafficDetailItem('SOURCE', cleanText(aircraft.type))
-  ]);
-  const position = trafficDetailSection('Position', [
+  ], openSections);
+  const position = trafficDetailSection('Position and movement', [
     trafficDetailItem('LATITUDE', formatTrafficNumber(aircraft.lat, 5, '°')),
     trafficDetailItem('LONGITUDE', formatTrafficNumber(aircraft.lon, 5, '°')),
-    trafficDetailItem('BARO ALT', isAircraftOnGround(aircraft) ? 'GND' : formatTrafficAltitude(aircraft.alt_baro)),
     trafficDetailItem('GEOMETRIC ALT', formatTrafficAltitude(aircraft.alt_geom)),
-    trafficDetailItem('POSITION AGE', freshness)
-  ]);
-  const movement = trafficDetailSection('Movement', [
-    trafficDetailItem('GROUND SPEED', formatTrafficNumber(aircraft.gs, 0, ' kt')),
+    trafficDetailItem('MESSAGE AGE', formatTrafficNumber(aircraft.seen, 1, ' s ago')),
     trafficDetailItem('IAS', formatTrafficNumber(aircraft.ias, 0, ' kt')),
     trafficDetailItem('TAS', formatTrafficNumber(aircraft.tas, 0, ' kt')),
     trafficDetailItem('MACH', formatTrafficNumber(aircraft.mach, 2)),
-    trafficDetailItem('TRACK', formatTrafficHeading(aircraft.track)),
     trafficDetailItem('MAG HEADING', formatTrafficHeading(aircraft.mag_heading)),
     trafficDetailItem('TRUE HEADING', formatTrafficHeading(aircraft.true_heading)),
     trafficDetailItem('BARO RATE', formatTrafficRate(aircraft.baro_rate)),
     trafficDetailItem('GEOMETRIC RATE', formatTrafficRate(aircraft.geom_rate)),
     trafficDetailItem('ROLL', formatTrafficNumber(aircraft.roll, 1, '°'))
-  ]);
+  ], openSections);
   const navigation = trafficDetailSection('Selected navigation', [
     trafficDetailItem('MCP ALTITUDE', formatTrafficAltitude(aircraft.nav_altitude_mcp)),
     trafficDetailItem('FMS ALTITUDE', formatTrafficAltitude(aircraft.nav_altitude_fms)),
     trafficDetailItem('SELECTED HEADING', formatTrafficHeading(aircraft.nav_heading)),
     trafficDetailItem('QNH', formatTrafficNumber(aircraft.nav_qnh, 1, ' hPa')),
     trafficDetailItem('MODES', navModes)
-  ]);
+  ], openSections);
   const status = trafficDetailSection('Status and atmosphere', [
     trafficDetailItem('EMERGENCY', emergency || 'None', emergencyActive ? 'traffic-detail-alert' : ''),
     trafficDetailItem('WIND', wind),
     trafficDetailItem('OAT', formatTrafficNumber(aircraft.oat, 0, ' °C')),
     trafficDetailItem('TAT', formatTrafficNumber(aircraft.tat, 0, ' °C'))
-  ]);
-  const qualityItems = [
+  ], openSections);
+  const quality = trafficDetailSection('Data quality', [
     trafficDetailItem('NIC', formatTrafficNumber(aircraft.nic)),
     trafficDetailItem('RC', formatTrafficNumber(aircraft.rc, 0, ' m')),
     trafficDetailItem('NAC P', formatTrafficNumber(aircraft.nac_p)),
@@ -885,12 +916,17 @@ function updateAircraftDetails(aircraft) {
     trafficDetailItem('ADS-B VERSION', formatTrafficNumber(aircraft.version)),
     trafficDetailItem('RSSI', formatTrafficNumber(aircraft.rssi, 1, ' dBFS')),
     trafficDetailItem('MESSAGES', formatTrafficNumber(aircraft.messages))
-  ].filter(Boolean).join('');
+  ], openSections);
 
   aircraftDetailsDiv.innerHTML = `
     <div class="traffic-aircraft-details">
-      ${identification}${position}${movement}${navigation}${status}
-      ${qualityItems ? `<details class="traffic-quality-details"><summary>Data quality</summary><div class="aircraft-detail-grid">${qualityItems}</div></details>` : ''}
+      <header class="traffic-flight-header">
+        <h3>${escapeHtml(getAircraftName(aircraft))}</h3>
+        <p>${escapeHtml(model)}</p>
+      </header>
+      ${emergencyActive ? `<div class="traffic-status traffic-status-error">Emergency: ${escapeHtml(emergency)}</div>` : ''}
+      <div class="aircraft-detail-grid traffic-flight-summary">${summary}</div>
+      ${identification}${position}${navigation}${status}${quality}
     </div>
   `;
 }
@@ -1153,7 +1189,7 @@ async function fetchTrafficData(latitude, longitude) {
 
 async function updateAircraft(center) {
   const searchCenter = center || getTrafficSearchCenter();
-  setTrafficStatus(`Loading air traffic near ${searchCenter.source}...`, 'info');
+  if (!selectedAircraft) setTrafficStatus(`Loading air traffic near ${searchCenter.source}...`, 'info');
 
   try {
     const data = await fetchTrafficData(searchCenter.lat, searchCenter.lon);
@@ -1167,6 +1203,8 @@ async function updateAircraft(center) {
     return false;
   }
 }
+
+void loadTrafficTypeCatalog();
 
 document.getElementById('startTrackingFlights').addEventListener('click', function () {
   if (isTrafficLoading) return;

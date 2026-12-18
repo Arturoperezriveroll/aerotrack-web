@@ -4079,3 +4079,73 @@ h3 {
   white-space: normal;
   word-break: normal;
 }
+
+/* Selected flight: responsive to the actual panel width. */
+.mapboxDetails:has(.traffic-flight-header) > h3 { display: none; }
+.traffic-aircraft-details { gap: 5px; }
+.traffic-flight-header {
+  padding: 8px 10px;
+  background: #dbeef3;
+  border-bottom: 1px solid #b7d4de;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.traffic-flight-header h3 {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  font-size: clamp(21px, 2vw, 27px);
+  line-height: 1.15;
+}
+.traffic-flight-header p {
+  margin: 3px 0 0;
+  color: #34475c;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.traffic-aircraft-details .traffic-flight-summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 7px 0;
+}
+.traffic-flight-summary > div {
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 5px;
+  background: #eff6ff;
+  text-align: left;
+  border: 1px solid #a8c5ec;
+}
+.traffic-flight-summary span {
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.traffic-flight-summary strong {
+  font-size: clamp(18px, 2vw, 24px);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.traffic-aircraft-details details.traffic-detail-section {
+  border: 1px solid #c5d3e0;
+  border-radius: 6px;
+  margin: 2px 0;
+  background: #fff;
+}
+.traffic-detail-section > summary {
+  cursor: pointer;
+  padding: 9px 8px;
+  color: #1e3b58;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+}
+.traffic-detail-section[open] > summary { border-bottom: 1px solid #c5d3e0; }
+.traffic-detail-section .aircraft-detail-grid {
+  box-sizing: border-box;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
+  gap: 5px;
+  padding: 6px;
+}
+.traffic-detail-section .aircraft-detail-grid > div { padding: 5px; min-height: 0; }

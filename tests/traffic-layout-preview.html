@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <base href="../">
+  <title>Traffic Info — offline fixture</title>
+  <link rel="stylesheet" href="css/mapa_style.css">
+  <style>
+    html,body { margin:0; height:auto; overflow:auto; background:#e6edf3; }
+    body { display:block; padding:12px; box-sizing:border-box; }
+    main { box-sizing:border-box; min-width:0; max-width:450px; width:100%; margin:0; background:#f5f8fb; }
+    [hidden] { display:none !important; }
+    @media(max-width:500px) { body { padding:4px; } main { max-width:none; } }
+  </style>
+</head>
+<body>
+  <button id="startTrackingFlights" hidden></button>
+  <button id="testTrafficConflict" hidden></button>
+  <main class="mapboxDetails">
+    <h3>Traffic Info</h3>
+    <div id="aircraftDetails" class="details-content"></div>
+  </main>
+  <script src="JS/mapaProject/traffic_info.js"></script>
+  <script>
+    // Deliberately no provider or map requests.
+    const fixture = {
+      flight:'UAL1172', hex:'abc123', t:'B738', r:'N12345', category:'A3',
+      type:'adsb_icao', alt_baro:36000, alt_geom:38250, gs:452, track:75,
+      lat:20.936, lon:-89.659, seen_pos:0.6, seen:0.2, ias:261, tas:450,
+      mach:0.78, mag_heading:72, true_heading:76, baro_rate:0, geom_rate:64,
+      nav_altitude_mcp:36000, nav_heading:80, nav_qnh:1013.2,
+      nav_modes:['autopilot'], nic:8, rc:186, nac_p:9, nac_v:2, sil:3,
+      gva:2, sda:2, version:2, rssi:-17.5, messages:3750, emergency:'none'
+    };
+    updateAircraftDetails(fixture);
+    if (new URLSearchParams(location.search).has('narrow')) {
+      document.querySelector('main').style.width = '300px';
+    }
+    if (new URLSearchParams(location.search).has('expanded')) {
+      document.querySelectorAll('details[data-section]').forEach(section => section.open = true);
+    }
+  </script>
+</body>
+</html>
