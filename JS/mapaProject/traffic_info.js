@@ -974,9 +974,13 @@ function updateAircraftDetails(aircraft) {
 
   const aircraftDetailsDiv = document.getElementById('aircraftDetails');
   if (!aircraftDetailsDiv) return;
-  const openSections = new Set(sameAircraft
-    ? Array.from(aircraftDetailsDiv.querySelectorAll('details[data-section][open]'), node => node.dataset.section)
-    : []);
+  const previousSections = sameAircraft
+    ? Array.from(aircraftDetailsDiv.querySelectorAll('details[data-section]'))
+    : [];
+  const openSections = new Set(previousSections.filter(node => node.open).map(node => node.dataset.section));
+  for (const section of ['Identification', 'Aircraft profile']) {
+    if (!previousSections.some(node => node.dataset.section === section)) openSections.add(section);
+  }
   const typeCode = cleanText(aircraft.t);
   const profile = aircraftTypes.get(typeCode.toUpperCase());
   const model = profile ? `${profile.displayName || profile.manufacturer + ' ' + profile.model} (${typeCode.toUpperCase()})` : typeCode || 'Unknown aircraft type';
