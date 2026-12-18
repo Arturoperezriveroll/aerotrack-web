@@ -54,6 +54,12 @@ The live trial shares a 60-second cache by coordinates rounded to 0.1°, allows 
 
 The experimental `navcalc-c` command-line project is not required by the web app and is not built into this container.
 
+## GitHub Pages and the hosted API
+
+GitHub Pages serves the frontend. Run `node backend/traffic.cjs` on a separate HTTPS host for `/api/traffic` and `/api/weather/metar`. Set `AEROTRACK_WEB_ORIGIN` to the Pages origin, for example `https://example.github.io`, without the repository path. Use the host's required bind address in `TRAFFIC_HOST`. The process honors `TRAFFIC_PORT` or the platform's `PORT`.
+
+In GitHub, set the repository variable `AEROTRACK_API_ORIGIN` to the backend's HTTPS origin. The Pages workflow writes that public URL into the browser configuration. Keep the RapidAPI credential only in the backend host's private configuration. Start with simulated traffic and verify both endpoints from Pages before enabling live traffic with a persistent budget file.
+
 ## Notes
 
 - Runtime keys are loaded from `config.js` / `config.local.js`. Local-only secrets should stay out of Git.

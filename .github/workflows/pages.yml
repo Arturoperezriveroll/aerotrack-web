@@ -30,13 +30,24 @@ jobs:
 
       - name: Write runtime config
         shell: bash
+        env:
+          MAPBOX_ACCESS_TOKEN: ${{ secrets.MAPBOX_ACCESS_TOKEN }}
+          AEROTRACK_API_ORIGIN: ${{ vars.AEROTRACK_API_ORIGIN }}
         run: |
-          cat > config.js <<'EOF'
-          window.AEROTRACK_CONFIG = {
-            mapboxAccessToken: "${{ secrets.MAPBOX_ACCESS_TOKEN }}",
-            mapboxStyle: "mapbox://styles/mapbox/outdoors-v12"
+          node <<'NODE'
+          const { writeFileSync } = require('node:fs');
+          if (!process.env.AEROTRACK_API_ORIGIN) throw new Error('Configure AEROTRACK_API_ORIGIN in GitHub repository variables');
+          const apiOrigin = new URL(process.env.AEROTRACK_API_ORIGIN);
+          if (apiOrigin.protocol !== 'https:' || apiOrigin.href !== `${apiOrigin.origin}/`) {
+            throw new Error('AEROTRACK_API_ORIGIN must be a public HTTPS origin');
+          }
+          const config = {
+            mapboxAccessToken: process.env.MAPBOX_ACCESS_TOKEN,
+            mapboxStyle: 'mapbox://styles/mapbox/outdoors-v12',
+            apiOrigin: apiOrigin.origin
           };
-          EOF
+          writeFileSync('config.js', `window.AEROTRACK_CONFIG = ${JSON.stringify(config)};\n`);
+          NODE
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

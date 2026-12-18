@@ -51,7 +51,12 @@ test('429 preserves aircraft and their details, waits for Retry-After and resume
   const context = vm.createContext({
     Date: class extends Date { static now() { return now; } },
     URLSearchParams,
-    fetch: async () => { calls++; return replies.shift(); },
+    window: { AEROTRACK_CONFIG: { apiOrigin: 'https://api.example.test' } },
+    fetch: async url => {
+      assert.equal(url, 'https://api.example.test/api/traffic?lat=20&lon=-89');
+      calls++;
+      return replies.shift();
+    },
     document: { getElementById: id => ({
       trafficRefreshNotice: notice, aircraftDetails: details
     })[id] },
