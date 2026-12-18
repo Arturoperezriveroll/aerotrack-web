@@ -618,7 +618,7 @@
       "type": "Feature",
       "properties": {
         "Name": "ALSUP",
-        "description": "Routes: B881, UB881, T32, T51, T57, UT32, UT51, UT57 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: B881, UB881, T32, T51, T57, UT32 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -1383,7 +1383,7 @@
       "type": "Feature",
       "properties": {
         "Name": "AVALI",
-        "description": "Routes: T61, UL655, UM580, UT48, UT61, UT149, UT152, UT155, UT169 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: T61, UL655, UM580, UT48, UT61 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -2403,7 +2403,7 @@
       "type": "Feature",
       "properties": {
         "Name": "BETAS",
-        "description": "Routes: A770, UA770, L209, M209, UL209, UM209, UT55 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: A770, UA770, L209, M209, UL209 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -3151,7 +3151,7 @@
       "type": "Feature",
       "properties": {
         "Name": "DARAN",
-        "description": "Routes: UT129, UT130, UT131, UT132, UT150 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: UT129, UT130, UT131, UT132 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -4681,7 +4681,7 @@
       "type": "Feature",
       "properties": {
         "Name": "ENEKO",
-        "description": "Routes: V4, V10, V41, UJ10, UJ14, UJ51, UT7, UT36 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: V4, V10, V41, UJ10, UJ14, UJ51, UT7 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -4800,7 +4800,7 @@
       "type": "Feature",
       "properties": {
         "Name": "ERDEL",
-        "description": "Routes: UJ33, UL308, UT110, UT111, UT112, UT165 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: UJ33, UL308, UT110, UT111 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -7401,7 +7401,7 @@
       "type": "Feature",
       "properties": {
         "Name": "KEHLI",
-        "description": "Routes: A766, A770, UA766, UA770, L209, UL209, UL674, UM782 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: A766, A770, UA766, UA770, L209 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -7826,7 +7826,7 @@
       "type": "Feature",
       "properties": {
         "Name": "LARLO",
-        "description": "Routes: L423, T112, UT110, UT111, UT112, UT157 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: L423, T112, UT110, UT111, UT112 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -8863,7 +8863,7 @@
       "type": "Feature",
       "properties": {
         "Name": "MARID",
-        "description": "Routes: G765, V71, UG765, M209, UM209, T91 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: G765, V71, UG765, M209, UM209 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -8897,7 +8897,7 @@
       "type": "Feature",
       "properties": {
         "Name": "MARUX",
-        "description": "Routes: V4, V20, V41, UJ14, UJ20, UJ51 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: V4, V20, V41, UJ14, UJ20 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -9033,7 +9033,7 @@
       "type": "Feature",
       "properties": {
         "Name": "MEBAS",
-        "description": "Routes: UJ47, UJ64, T112, UT110, UT111, UT112, UT165 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: UJ47, UJ64, T112, UT110, UT111 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -9101,7 +9101,7 @@
       "type": "Feature",
       "properties": {
         "Name": "MEDIR",
-        "description": "Routes: A770, UA770, L209, UL209, UT11, UT28 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: A770, UA770, L209, UL209 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -9237,7 +9237,7 @@
       "type": "Feature",
       "properties": {
         "Name": "MESNA",
-        "description": "Routes: A770, UA770, L209, UL209, R522, UR522, UT31 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: A770, UA770, L209, UL209 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -9696,7 +9696,7 @@
       "type": "Feature",
       "properties": {
         "Name": "NABAS",
-        "description": "Routes: T12, T18, T36, T49, UQ103, UT12, UT18, UT36, UT49 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: T12, T18, T36, T49, UQ103, UT12 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -10206,7 +10206,7 @@
       "type": "Feature",
       "properties": {
         "Name": "NOTUP",
-        "description": "Routes: V3S, UJ12S, V14N, UJ14N, UT124, UT147 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: V3S, UJ12S, V14N, UJ14N, UT124 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -10342,7 +10342,7 @@
       "type": "Feature",
       "properties": {
         "Name": "NUBIG",
-        "description": "Routes: V3S, V14N, UJ12S, UJ14N, UT124, UT147 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: V3S, V14N, UJ12S, UJ14N, UT124 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -10478,7 +10478,7 @@
       "type": "Feature",
       "properties": {
         "Name": "NUDIS",
-        "description": "Routes: L214, M215, UL214, UL674, UM215, UT38 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: L214, M215, UL214, UL674, UM215 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -10852,7 +10852,7 @@
       "type": "Feature",
       "properties": {
         "Name": "OLULA",
-        "description": "Routes: V24, UJ3, UJ57, UT118, UT121, UT145 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: V24, UJ3, UJ57, UT118, UT121 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -11226,7 +11226,7 @@
       "type": "Feature",
       "properties": {
         "Name": "OMVOM",
-        "description": "Routes: R522, UR522, M209, UM209, UT11, UT31 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: R522, UR522, M209, UM209, UT11 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -12365,7 +12365,7 @@
       "type": "Feature",
       "properties": {
         "Name": "PERGO",
-        "description": "Routes: V38, UJ26, UT17, UT22, UT23, UT37 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: V38, UJ26, UT17, UT22, UT23 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -12535,7 +12535,7 @@
       "type": "Feature",
       "properties": {
         "Name": "PISAD",
-        "description": "Routes: L333, M215, UL333, UM215, UT27, UT38 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: L333, M215, UL333, UM215, UT27 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -15833,7 +15833,7 @@
       "type": "Feature",
       "properties": {
         "Name": "UKUNO",
-        "description": "Routes: T19, T107, T108, UT107, UT108, UT156 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: T19, T107, T108, UT107, UT108 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -16411,7 +16411,7 @@
       "type": "Feature",
       "properties": {
         "Name": "URTOK",
-        "description": "Routes: G765, UG765, L333, UL333, UT29, UJ18 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: G765, UG765, L333, UL333 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -17448,7 +17448,7 @@
       "type": "Feature",
       "properties": {
         "Name": "VOLOM",
-        "description": "Routes: T163, T171, T172, T178, UT19, UT163, UT167, UT171, UT172, UT178 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: T163, T171, T172, T178, UT19, UT163 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"
@@ -17720,7 +17720,7 @@
       "type": "Feature",
       "properties": {
         "Name": "XOPGI",
-        "description": "Routes: B646, R522, M219, UB646, UR522, UM219 | ENR 4.4 AIRAC 11/26",
+        "description": "Routes: B646, R522, M219, UB646, UR522 | ENR 4.4 AIRAC 11/26",
         "source": "ENR 4.4",
         "airac": "11/26",
         "effective": "2026-10-29"

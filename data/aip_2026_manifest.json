@@ -1,7 +1,8 @@
 {
-  "generated": "2026-11-17",
-  "snapshot": "2026-11-17",
+  "generated": "2026-11-23",
+  "snapshot": "2026-11-23",
   "sources": {
+    "ENR 3.1": "ENR_3.1.pdf",
     "ENR 3.2": "ENR_3.2.pdf",
     "ENR 3.3": "ENR_3.3.pdf",
     "ENR 4.1": "ENR_4.1.pdf",
@@ -10,13 +11,14 @@
   "counts": {
     "fixes": 1090,
     "navaids": 77,
-    "conventionalRoutes": 96,
-    "rnavRoutes": 199,
-    "routeSegments": 2217
+    "lowerConventionalRoutes": 96,
+    "upperConventionalRoutes": 84,
+    "conventionalRoutes": 180,
+    "rnavRoutes": 208,
+    "routeSegments": 2943
   },
   "excluded": {
     "airspace": "ENR 2 geometry requires separate manual validation",
-    "lowerRoutes": "ENR 3.1 was not supplied",
     "routesWithFewerThanTwoParsedPoints": true
   }
 }

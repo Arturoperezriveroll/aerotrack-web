@@ -1,0 +1,73 @@
+const { createServer } = require('node:http');
+const { readFileSync } = require('node:fs');
+const { homedir } = require('node:os');
+const { join } = require('node:path');
+const { createTrafficBudget, TrafficLimitError } = require('./traffic-budget.cjs');
+
+function coordinate(params, name, limit) {
+  const values = params.getAll(name);
+  if (values.length !== 1 || !/^-?\d+(?:\.\d+)?$/.test(values[0])) return null;
+  const number = Number(values[0]);
+  return Number.isFinite(number) && Math.abs(number) <= limit ? number : null;
+}
+
+function simulateTraffic(lat, lon) {
+  return { simulated: true, ac: [{
+    hex: 'sim001', flight: 'SIM001', t: 'A320', lat, lon,
+    alt_baro: 12000, gs: 245, track: 75, category: 'A2', type: 'simulation'
+  }] };
+}
+
+function createTrafficServer(getTraffic = simulateTraffic) {
+  return createServer(async (req, res) => {
+    function send(status, data) {
+      res.writeHead(status, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store'
+      });
+      res.end(JSON.stringify(data));
+    }
+
+    let url;
+    try {
+      url = new URL(req.url, 'http://localhost');
+    } catch {
+      return send(400, { error: 'Invalid request URL' });
+    }
+    if (url.pathname !== '/api/traffic') return send(404, { error: 'Not found' });
+    if (req.method !== 'GET') {
+      res.setHeader('Allow', 'GET');
+      return send(405, { error: 'GET required' });
+    }
+    const lat = coordinate(url.searchParams, 'lat', 90);
+    const lon = coordinate(url.searchParams, 'lon', 180);
+    if (lat === null || lon === null) return send(400, { error: 'Invalid coordinates' });
+    try {
+      send(200, await getTraffic(lat, lon));
+    } catch (error) {
+      if (error instanceof TrafficLimitError) {
+        if (error.retryAfter) res.setHeader('Retry-After', String(error.retryAfter));
+        return send(429, { error: error.message });
+      }
+      send(502, { error: 'Traffic service unavailable' });
+    }
+  });
+}
+
+if (require.main === module) {
+  const host = process.env.TRAFFIC_HOST || '127.0.0.1';
+  const port = Number(process.env.TRAFFIC_PORT || 8090);
+  const mode = process.env.TRAFFIC_MODE || 'simulated';
+  if (!['simulated', 'rapidapi'].includes(mode)) throw new Error('Invalid TRAFFIC_MODE');
+  const keyFile = process.env.ADSB_RAPIDAPI_KEY_FILE;
+  const getTraffic = mode === 'rapidapi'
+    ? createTrafficBudget(require('./rapidapi.cjs').createRapidApiTraffic({
+      key: keyFile ? readFileSync(keyFile, 'utf8') : process.env.ADSB_RAPIDAPI_KEY
+    }), {
+      stateFile: process.env.TRAFFIC_BUDGET_FILE || join(homedir(), '.aerotrack', 'traffic-budget.json')
+    })
+    : simulateTraffic;
+  createTrafficServer(getTraffic).listen(port, host, () => console.log(`Traffic (${mode}) listening on ${host}:${port}`));
+}
+
+module.exports = { createTrafficServer, simulateTraffic };

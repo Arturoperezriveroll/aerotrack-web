@@ -16,9 +16,10 @@
 </head>
 <body>
   <button id="startTrackingFlights" hidden></button>
-  <button id="testTrafficConflict" hidden></button>
+  <button id="simulateUav" hidden></button>
   <main class="mapboxDetails">
-    <h3>Traffic Info</h3>
+    <h3 id="trafficInfoHeading">Traffic Info</h3>
+    <div id="trafficRefreshNotice" hidden></div>
     <div id="aircraftDetails" class="details-content"></div>
   </main>
   <script src="JS/mapaProject/traffic_info.js"></script>

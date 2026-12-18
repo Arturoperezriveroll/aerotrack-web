@@ -1,0 +1,140 @@
+{
+  "metadata": {
+    "aerodrome": "MMPQ",
+    "snapshot": "2026-11-23",
+    "sourceDirectory": "reference/aip/snapshot-2026-11-23/MMPQ",
+    "notice": "Development and comparison data only. Verify the current official publication before operational use.",
+    "validationNotes": [
+      "The SID charts publish CME via V-1 while ENR 3.1 identifies the PQE-CME segment as V30. The published discrepancy is retained and must be resolved before automatic SID insertion.",
+      "CTR lateral limits are stored as the published sequence of points and clockwise arcs; no polygon geometry is inferred here."
+    ]
+  },
+  "airport": {
+    "icao": "MMPQ",
+    "iata": "PQM",
+    "name": "Aeropuerto de Palenque",
+    "arp": {"lat": 17.53301544, "lon": -92.01559025, "sourceDms": "173158.8556N 0920056.1249W"},
+    "elevation": {"m": 50.29, "ft": 165},
+    "traffic": ["IFR", "VFR"],
+    "hoursUtc": "1300/0100",
+    "operator": "Grupo Aeroportuario, Ferroviario, de Servicios Auxiliares y Conexos Olmeca-Maya-Mexica, S.A. de C.V.",
+    "fuel": ["JET A-1"],
+    "rescueCategory": 6,
+    "transitionAltitudeFt": 18500,
+    "source": {"document": "AD_2-MMPQ-2.pdf", "section": "AD 2.1-2.19", "latestPageAmendment": "AIRAC 03/26"}
+  },
+  "runways": [
+    {
+      "designator": "10",
+      "bearingTrueDeg": 105.094,
+      "bearingMagneticDeg": 103.094,
+      "threshold": {"lat": 17.53599078, "lon": -92.02691111, "sourceDms": "173209.5668N 0920136.8800W", "elevationM": 38.5456},
+      "lengthM": 2500,
+      "widthM": 45,
+      "surface": "ASPH",
+      "pcn": "79/F/B/X/T",
+      "toraM": 2500,
+      "todaM": 2500,
+      "asdaM": 2500,
+      "ldaM": 2500,
+      "papi": {"side": "LEFT", "angleDeg": 3.0}
+    },
+    {
+      "designator": "28",
+      "bearingTrueDeg": 285.1,
+      "bearingMagneticDeg": 283.1,
+      "threshold": {"lat": 17.53010581, "lon": -92.00417281, "sourceDms": "173148.3809N 0920015.0221W", "elevationM": 50.2915},
+      "lengthM": 2500,
+      "widthM": 45,
+      "surface": "ASPH",
+      "pcn": "79/F/B/X/T",
+      "toraM": 2500,
+      "todaM": 2500,
+      "asdaM": 2500,
+      "ldaM": 2500,
+      "papi": {"side": "LEFT", "angleDeg": 3.0}
+    }
+  ],
+  "communications": [
+    {"service": "TWR", "callsign": "Torre Palenque", "frequencyMhz": 118.75, "hoursUtc": "1300/0100"}
+  ],
+  "navaids": [
+    {
+      "id": "PQE",
+      "name": "Palenque",
+      "type": "VOR/DME",
+      "frequencyMhz": 115.0,
+      "hours": "H24",
+      "variation": "2 E 2017",
+      "lat": 17.53713875,
+      "lon": -92.03156172,
+      "sourceDms": "173213.6995N 0920153.6222W"
+    }
+  ],
+  "airspace": {
+    "name": "CTR Palenque",
+    "class": "D",
+    "lowerLimit": "GND",
+    "upperLimit": "5500 FT AMSL",
+    "callsign": "Palenque Torre",
+    "language": ["ES", "EN"],
+    "boundaryDefinition": "Published coordinate and clockwise-arc sequence in AD 2.17; geometry pending explicit arc realization.",
+    "source": {"document": "AD_2-MMPQ-2.pdf", "section": "AD 2.17", "airac": "09/25"}
+  },
+  "departures": [
+    {
+      "id": "PQE2A",
+      "runway": "10",
+      "type": "SID conventional",
+      "transitionNavaid": "PQE",
+      "initialRadialDeg": 103,
+      "initialDistanceDmeNm": 7,
+      "dmeFailureAltitudeFt": 1300,
+      "turn": "LEFT within 10 NM to PQE",
+      "minimumCrossingAltitudeFt": {"CMT_V1": 5200, "TGZ_V51": 7000, "VSA_V51": 5800, "CME_V1": 5100},
+      "source": {"document": "AD_2-MMPQ-SID-1.pdf", "airac": "08/26", "effective": "2026-08-06"}
+    },
+    {
+      "id": "PQE2B",
+      "runway": "28",
+      "type": "SID conventional",
+      "transitionNavaid": "PQE",
+      "initialRadialDeg": 283,
+      "initialDistanceDmeNm": 7,
+      "dmeFailureAltitudeFt": 1700,
+      "turn": "RIGHT within 10 NM to PQE",
+      "minimumCrossingAltitudeFt": {"CMT_V1": 5200, "TGZ_V51": 7000, "VSA_V51": 5800, "CME_V1": 5100},
+      "source": {"document": "AD_2-MMPQ-SID-2.pdf", "airac": "08/26", "effective": "2026-08-06"}
+    }
+  ],
+  "approaches": [
+    {
+      "id": "VOR RWY 10",
+      "runway": "10",
+      "navaid": "PQE",
+      "dmeRequired": true,
+      "iaf": "PQE VOR/DME",
+      "faf": "D-5.1",
+      "finalCourseDeg": 103,
+      "mdaFt": 640,
+      "ochFt": 514,
+      "thresholdElevationFt": 126,
+      "missedApproach": "Climb via PQE R-103 to D-7, then turn left within 10 NM to PQE at the minimum holding altitude.",
+      "source": {"document": "AD_2-MMPQ-IAC-1.pdf", "airac": "08/26", "effective": "2026-08-06"}
+    },
+    {
+      "id": "VOR RWY 28",
+      "runway": "28",
+      "navaid": "PQE",
+      "dmeRequired": true,
+      "iaf": "PQE VOR/DME",
+      "faf": "D-6",
+      "finalCourseDeg": 283,
+      "mdaFt": 640,
+      "ochFt": 475,
+      "thresholdElevationFt": 165,
+      "missedApproach": "Climb on runway track to PQE, continue on PQE R-283 to D-7, then turn right within 10 NM to PQE at the minimum holding altitude.",
+      "source": {"document": "AD_2-MMPQ-IAC-2.pdf", "airac": "08/26", "effective": "2026-08-06"}
+    }
+  ]
+}

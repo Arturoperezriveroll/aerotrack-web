@@ -6,7 +6,7 @@
 <meta name="description" content="AeroTrack flight and route tracking web app.">
 <title>AeroTrack</title>
 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-<link rel="stylesheet" href="./css/mapa_style.css?v=traffic-layout1">
+<link rel="stylesheet" href="./css/mapa_style.css?v=traffic-layout2">
 <script src="https://d3js.org/d3.v6.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/raphael/2.1.4/raphael-min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/justgage/1.2.9/justgage.min.js"></script>
@@ -53,7 +53,7 @@
     <div id="cont3">
         <button id="startTracking" class="traffic-btn track-toggle" aria-pressed="false">Track Path</button>
         <button id="startTrackingFlights" class="traffic-btn traffic-toggle" aria-pressed="false">Show Web Traffic</button>
-        <button id="testTrafficConflict" class="traffic-btn traffic-test-toggle" aria-pressed="false">Test Conflict</button>
+        <button id="simulateUav" class="traffic-btn uav-sim-toggle" aria-pressed="false">Sim UAV</button>
     </div>
 
 <div class="app-tabs" id="appTabs">
@@ -61,6 +61,7 @@
     <button class="tab-button is-active" id="tabBtnFpl" type="button" role="tab" aria-selected="true" aria-controls="tabFpl" data-tab-target="tabFpl">FPL</button>
     <button class="tab-button" id="tabBtnDistances" type="button" role="tab" aria-selected="false" aria-controls="tabDistances" data-tab-target="tabDistances">Live Nav</button>
     <button class="tab-button" id="tabBtnAircraft" type="button" role="tab" aria-selected="false" aria-controls="tabAircraft" data-tab-target="tabAircraft">Traffic Info</button>
+    <button class="tab-button" id="tabBtnMetar" type="button" role="tab" aria-selected="false" aria-controls="tabMetar" data-tab-target="tabMetar">METAR</button>
     <button class="tab-button" id="tabBtnWaypoints" type="button" role="tab" aria-selected="false" aria-controls="tabWaypoints" data-tab-target="tabWaypoints">Nav Log</button>
   </div>
 
@@ -210,10 +211,32 @@
 
   <section class="tab-panel" id="tabAircraft" role="tabpanel" aria-labelledby="tabBtnAircraft" hidden>
     <div class="mapboxDetails">
-      <h3>Traffic Info</h3>
-      <div id="aircraftDetails" class="details-content">
-        <p>Select flight</p>
+      <h3 id="trafficInfoHeading">Traffic Info</h3>
+      <div id="trafficRefreshNotice" class="traffic-status" role="status" hidden></div>
+      <div id="aircraftDetails" class="details-content"></div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="tabMetar" role="tabpanel" aria-labelledby="tabBtnMetar" hidden>
+    <div class="mapboxDetails metar-panel">
+      <h3>METAR Weather</h3>
+      <form id="metarForm" class="metar-search" novalidate>
+        <label for="metarStation">ICAO station</label>
+        <div class="metar-search-row">
+          <input id="metarStation" type="text" maxlength="4" placeholder="MMMD" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="metarHelp">
+          <button type="submit">Get METAR</button>
+        </div>
+        <div class="metar-shortcuts" aria-label="Flight plan station shortcuts">
+          <button id="metarUseDep" type="button">Use DEP</button>
+          <button id="metarUseDest" type="button">Use DEST</button>
+        </div>
+        <p id="metarHelp" class="metar-help">Latest aviation observation from Aviation Weather Center. Use a four-letter ICAO code.</p>
+      </form>
+      <div id="metarStatus" class="metar-status" role="status" aria-live="polite"></div>
+      <div id="metarResult" class="metar-result" aria-live="polite">
+        <p class="metar-empty">Enter an ICAO station or use DEP/DEST.</p>
       </div>
+      <p class="metar-disclaimer">For situational awareness only. Verify official operational sources before flight.</p>
     </div>
   </section>
 
@@ -234,13 +257,13 @@
 
 <script src="./JS/display_airport_info.js"></script>
 <script src="./JS/mapaProject/data.js?v=20261116b"></script>
-<script src="./JS/mapaProject/aip_2026_data.js?v=20261117a"></script>
+<script src="./JS/mapaProject/aip_2026_data.js?v=20261123b"></script>
 <script src="./JS/mapaProject/data_validator.js?v=20260706a"></script>
 <script src="./JS/mapaProject/route_engine.js?v=20260706c"></script>
 <script src="./JS/mapaProject/route_suggester.js?v=20261116a"></script>
 <script src="./JS/updatePolyline.js"></script>
 <script src="./JS/mapaProject/add_map_and_get_pos-1.js?v=20261116b">//f invocadas updatePolyline(), writePos(), updateDistanceFromCurrent()</script>
-<script src="./JS/mapaProject/aviation_layer_manager.js?v=20261118i"></script>
+<script src="./JS/mapaProject/aviation_layer_manager.js?v=20261123g"></script>
 <script src="./JS/mapaProject/mobile_keyboard.js?v=20261117a"></script>
 <script>
 mapboxMap.on('load', function () {
@@ -253,8 +276,9 @@ mapboxMap.on('load', function () {
 <script src="./JS/mapaProject/display_route_line.js?v=20261115a"></script>
 <script src="./JS/mapaProject/zoom_last_fix.js"></script>
 <script src="./JS/mapaProject/start_stop_track.js?v=20260706a"></script>
-<script src="./JS/mapaProject/traffic_info.js?v=traffic-layout1"></script>
-<script src="./JS/get_address_and_wx.js?v=20260705e">//obtener oisicion con la api de google y al mismo tiempo el wx del lugar</script>
+<script src="./JS/mapaProject/traffic_info.js?v=traffic-layout2"></script>
+<script src="./JS/get_address_and_wx.js?v=20261122a"></script>
+<script src="./JS/mapaProject/metar_weather.js?v=20261122a"></script>
 <script src="./JS/geojson/generadorRutas.js?v=20260706f"></script>
 <script src="./JS/mapaProject/fpl_inputs.js?v=20260706a"></script>
 <script src="./JS/mapaProject/build_route.js?v=20260706h"></script>
@@ -302,7 +326,7 @@ mapboxMap.on('mousemove', function(e) {
 
 <script>
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('service-worker.js?v=20261118l')
+    navigator.serviceWorker.register('service-worker.js?v=96')
       .then(reg => {
         console.log('Service Worker registered:', reg.scope);
         reg.update();

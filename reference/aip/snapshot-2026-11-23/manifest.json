@@ -1,0 +1,20 @@
+{
+  "snapshot": "2026-11-23",
+  "source": "User-provided USB copy of Mexico AIP",
+  "extends": "../snapshot-2026-11-17/manifest.json",
+  "notes": [
+    "This additive snapshot supplies ENR 3.1 and MMPQ aerodrome/procedure documents.",
+    "Page-level effective dates and AIRAC amendments vary within the supplied documents.",
+    "PDF source files are stored locally and intentionally excluded from Git and Docker."
+  ],
+  "files": [
+    {"name": "ENR_3.1.pdf", "bytes": 2011465, "pages": 40, "sha256": "24d5712b49117a1ec7400dd588bc5c070aa7d9e166cd1ea0f1cde34b2f89c728"},
+    {"name": "MMPQ/AD_2-MMPQ-2.pdf", "bytes": 193415, "pages": 3, "sha256": "bbbd0b9a7213e13ae9a3ab126c29e666d82c8611914bc6537a30c9bdcbf9bfe3"},
+    {"name": "MMPQ/AD_2-MMPQ-ADC.pdf", "bytes": 467067, "pages": 3, "sha256": "177f35ee52755dd5f0b097a7a83560e33e3a3c9a22cb293b929ba1c444deeac0"},
+    {"name": "MMPQ/AD_2-MMPQ-IAC-1.pdf", "bytes": 343376, "pages": 1, "sha256": "45761e90f6e6d4a8cb625816cc84824076aec0a0852e1a25be789ff467eb7655"},
+    {"name": "MMPQ/AD_2-MMPQ-IAC-2.pdf", "bytes": 344261, "pages": 1, "sha256": "706a976f757a0ffc730518460e9ca019c01ff6716e08333ecef0a1fb785e01d3"},
+    {"name": "MMPQ/AD_2-MMPQ-SID-1.pdf", "bytes": 423902, "pages": 2, "sha256": "095e9343e95956de9744371d11224a878aa5363ec3b5e2b364fb9eedff5256e7"},
+    {"name": "MMPQ/AD_2-MMPQ-SID-2.pdf", "bytes": 426979, "pages": 2, "sha256": "e92332a30772148c5a770a1004b0a4da2304783c0465f48c1b6d8892b6e6e566"},
+    {"name": "MMPQ/AD_2-MMPQ-VAC.pdf", "bytes": 787316, "pages": 7, "sha256": "d92b0bce69e0112ffd5fad0f4a5244066d831b35e004f4045761c228cded2e40"}
+  ]
+}

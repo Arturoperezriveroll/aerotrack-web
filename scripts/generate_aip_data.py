@@ -77,16 +77,24 @@ def parse_fixes(path: Path) -> list[dict]:
 def parse_navaids(path: Path) -> list[dict]:
     records = []
     for page_text in read_pdf_text(path):
-        for raw_line in page_text.splitlines():
-            line = " ".join(raw_line.split())
+        lines = [" ".join(raw_line.split()) for raw_line in page_text.splitlines()]
+        for index, line in enumerate(lines):
             match = NAVAID_PATTERN.match(line)
             if not match:
                 continue
             station, kind, identifier, frequency, unit, schedule, remainder = match.groups()
-            coordinates = DMS_PATTERN.search(remainder)
-            if not coordinates:
+            coordinate_text = " ".join([remainder, *lines[index + 1 : index + 3]])
+            coordinates = DMS_PATTERN.search(coordinate_text)
+            compact_coordinates = COMPACT_COORD_PATTERN.search(coordinate_text)
+            if not coordinates and not compact_coordinates:
                 continue
-            ld, lm, ls, od, om, os = coordinates.groups()
+            if coordinates:
+                ld, lm, ls, od, om, os = coordinates.groups()
+                latitude = dms_to_decimal(ld, lm, ls, "N")
+                longitude = dms_to_decimal(od, om, os, "W")
+            else:
+                latitude = compact_to_decimal(compact_coordinates.group(1))
+                longitude = compact_to_decimal(compact_coordinates.group(2))
             records.append(
                 {
                     "name": identifier,
@@ -94,8 +102,8 @@ def parse_navaids(path: Path) -> list[dict]:
                     "type": kind.upper(),
                     "frequency": f"{frequency} {unit.upper()}",
                     "schedule": schedule.upper(),
-                    "lat": round(dms_to_decimal(ld, lm, ls, "N"), 8),
-                    "lon": round(dms_to_decimal(od, om, os, "W"), 8),
+                    "lat": round(latitude, 8),
+                    "lon": round(longitude, 8),
                     "source": "ENR 4.1",
                     "airac": "08/26",
                     "effective": "2026-08-06",
@@ -108,7 +116,13 @@ def route_header_pattern(prefixes: str) -> re.Pattern:
     return re.compile(rf"({prefixes}\d{{1,3}}[A-Z]?)(?:\s*\(cont\.\))?", re.IGNORECASE)
 
 
-def parse_routes(path: Path, prefixes: str, category: str, section: str) -> list[dict]:
+def parse_routes(
+    path: Path,
+    prefixes: str,
+    category: str,
+    section: str,
+    snapshot: str = "2026-11-17",
+) -> list[dict]:
     header_pattern = route_header_pattern(prefixes)
     routes: OrderedDict[str, list[dict]] = OrderedDict()
     current_route: str | None = None
@@ -176,7 +190,7 @@ def parse_routes(path: Path, prefixes: str, category: str, section: str) -> list
                 "category": category,
                 "points": points,
                 "source": section,
-                "snapshot": "2026-11-17",
+                "snapshot": snapshot,
             }
         )
     return result
@@ -237,9 +251,9 @@ def write_runtime_data(path: Path, fixes: list[dict], navaids: list[dict], route
     airway_records = [{route["name"]: [point["name"] for point in route["points"]]} for route in routes]
     payload = {
         "metadata": {
-            "source": "AIP México ENR 3.2, ENR 3.3, ENR 4.1 and ENR 4.4",
+            "source": "AIP México ENR 3.1, ENR 3.2, ENR 3.3, ENR 4.1 and ENR 4.4",
             "generated": date.today().isoformat(),
-            "snapshot": "2026-11-17",
+            "snapshot": "2026-11-23",
             "fixCount": len(fixes),
             "navaidCount": len(navaids),
             "airwayCount": len(routes),
@@ -255,19 +269,41 @@ def write_runtime_data(path: Path, fixes: list[dict], navaids: list[dict], route
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--enr-3-2", type=Path, default=Path(r"D:\ENR_3.2.pdf"))
-    parser.add_argument("--enr-3-3", type=Path, default=Path(r"D:\ENR_3.3.pdf"))
-    parser.add_argument("--enr-4-1", type=Path, default=Path(r"D:\ENR_4.1.pdf"))
-    parser.add_argument("--enr-4-4", type=Path, default=Path(r"D:\ENR_4.4.pdf"))
+    parser.add_argument(
+        "--enr-3-1",
+        type=Path,
+        default=Path(r"reference\aip\snapshot-2026-11-23\ENR_3.1.pdf"),
+    )
+    base_snapshot = Path(r"reference\aip\snapshot-2026-11-17")
+    parser.add_argument("--enr-3-2", type=Path, default=base_snapshot / "ENR_3.2.pdf")
+    parser.add_argument("--enr-3-3", type=Path, default=base_snapshot / "ENR_3.3.pdf")
+    parser.add_argument("--enr-4-1", type=Path, default=base_snapshot / "ENR_4.1.pdf")
+    parser.add_argument("--enr-4-4", type=Path, default=base_snapshot / "ENR_4.4.pdf")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
 
     fixes = parse_fixes(args.enr_4_4)
     navaids = parse_navaids(args.enr_4_1)
-    conventional = parse_routes(
-        args.enr_3_2, r"(?:A|B|G|J|R|V|UA|UB|UG|UJ|UR|UV)", "Conventional", "ENR 3.2"
+    lower_conventional = parse_routes(
+        args.enr_3_1,
+        r"(?:A|B|G|J|R|V)",
+        "Conventional lower",
+        "ENR 3.1",
+        "2026-11-23",
     )
-    rnav = parse_routes(args.enr_3_3, r"(?:L|M|T|UL|UM|UT)", "RNAV", "ENR 3.3")
+    upper_conventional = parse_routes(
+        args.enr_3_2,
+        r"(?:UA|UB|UG|UJ|UR|UV)",
+        "Conventional upper",
+        "ENR 3.2",
+    )
+    rnav = parse_routes(
+        args.enr_3_3,
+        r"(?:L|M|T|UL|UM|UT)",
+        "RNAV",
+        "ENR 3.3",
+    )
+    conventional = lower_conventional + upper_conventional
     routes = conventional + rnav
 
     geojson_root = args.root / "JS" / "geojson"
@@ -300,7 +336,7 @@ def main() -> None:
         geojson_root / "airways_conventional.geojson",
         {
             "type": "FeatureCollection",
-            "name": "AIP Mexico ENR 3.2 upper ATS routes",
+            "name": "AIP Mexico ENR 3.1 lower and ENR 3.2 upper conventional ATS routes",
             "features": [route_feature(route) for route in conventional],
         },
     )
@@ -317,8 +353,9 @@ def main() -> None:
         args.root / "data" / "aip_2026_manifest.json",
         {
             "generated": date.today().isoformat(),
-            "snapshot": "2026-11-17",
+            "snapshot": "2026-11-23",
             "sources": {
+                "ENR 3.1": args.enr_3_1.name,
                 "ENR 3.2": args.enr_3_2.name,
                 "ENR 3.3": args.enr_3_3.name,
                 "ENR 4.1": args.enr_4_1.name,
@@ -327,13 +364,14 @@ def main() -> None:
             "counts": {
                 "fixes": len(fixes),
                 "navaids": len(navaids),
+                "lowerConventionalRoutes": len(lower_conventional),
+                "upperConventionalRoutes": len(upper_conventional),
                 "conventionalRoutes": len(conventional),
                 "rnavRoutes": len(rnav),
                 "routeSegments": sum(len(route["points"]) - 1 for route in routes),
             },
             "excluded": {
                 "airspace": "ENR 2 geometry requires separate manual validation",
-                "lowerRoutes": "ENR 3.1 was not supplied",
                 "routesWithFewerThanTwoParsedPoints": True,
             },
         },
@@ -343,6 +381,8 @@ def main() -> None:
             {
                 "fixes": len(fixes),
                 "navaids": len(navaids),
+                "lowerConventionalRoutes": len(lower_conventional),
+                "upperConventionalRoutes": len(upper_conventional),
                 "conventionalRoutes": len(conventional),
                 "rnavRoutes": len(rnav),
                 "segments": sum(len(route["points"]) - 1 for route in routes),

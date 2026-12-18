@@ -9,9 +9,9 @@ PDF files are intentionally ignored by Git and excluded from Docker images.
 
 ## Current snapshot
 
-- `snapshot-2026-11-17/`
+- `snapshot-2026-11-23/` (additive; extends `snapshot-2026-11-17/`)
 - Source: user-provided USB copy of the Mexico AIP.
-- Sections: ENR 2.1, 2.2, 3.2, 3.3, 4.1, and 4.4.
+- Sections: ENR 2.1, 2.2, 3.1, 3.2, 3.3, 4.1, 4.4, and MMPQ AD/procedure charts.
 
 The effective date and AIRAC amendment can vary between pages inside the same
 PDF. Always cite the page-specific header when extracting operational data.
