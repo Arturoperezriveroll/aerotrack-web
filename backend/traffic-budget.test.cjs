@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { mkdtempSync, rmSync } = require('node:fs');
+const { mkdtempSync, rmSync, readFileSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { once } = require('node:events');
@@ -15,7 +15,7 @@ function trial(t) {
     advance: ms => { time += ms; } };
 }
 
-test('localhost: share same-zone data and limit other zones until the minute expires', async t => {
+test('localhost: share same-zone data and limit other zones for 15 seconds', async t => {
   const { options, advance } = trial(t);
   const calls = [];
   const budget = createTrafficBudget(async (...point) => {
@@ -32,7 +32,7 @@ test('localhost: share same-zone data and limit other zones until the minute exp
     assert.deepEqual(await response.json(), { simulated: false, ac: [] });
   }
   assert.deepEqual(calls, [[20.9, -89.6]]);
-  advance(59_000);
+  advance(14_000);
   const limited = await query(22);
   assert.equal(limited.status, 429);
   assert.equal(limited.headers.get('retry-after'), '1');
@@ -42,7 +42,7 @@ test('localhost: share same-zone data and limit other zones until the minute exp
   assert.equal(calls.length, 2);
 });
 
-test('failed attempts count and the 20-call ceiling survives restart', async t => {
+test('failed attempts count; the 250-call daily ceiling survives restart and resets at UTC midnight', async t => {
   const { options, advance } = trial(t);
   let calls = 0;
   const provider = async () => {
@@ -53,13 +53,59 @@ test('failed attempts count and the 20-call ceiling survives restart', async t =
   await assert.rejects(query(20, -89), /provider unavailable/);
   query = createTrafficBudget(provider, options);
   await assert.rejects(query(21, -89), /temporarily limited/);
-  for (let i = 1; i < 20; i++) {
-    advance(60_000);
+  for (let i = 1; i < 250; i++) {
+    advance(15_000);
     await query(20, -89);
   }
   assert.deepEqual(await query(20, -89), { ac: [] });
-  advance(60_000);
+  advance(15_000);
   query = createTrafficBudget(provider, options);
-  await assert.rejects(query(20, -89), /budget exhausted/);
-  assert.equal(calls, 20);
+  await assert.rejects(query(20, -89), error => {
+    assert.equal(error.message, 'Traffic daily budget exhausted');
+    assert.equal(error.retryAfter, 86_400 - 250 * 15);
+    return true;
+  });
+  assert.equal(calls, 250);
+  advance(86_400_000 - 250 * 15_000);
+  await query(20, -89);
+  assert.equal(calls, 251);
+  assert.equal(JSON.parse(readFileSync(options.stateFile)).count, 1);
+});
+
+test('legacy counter is preserved on its UTC day and the global interval survives midnight', async t => {
+  const { options, advance } = trial(t);
+  advance(86_400_000 - 5_000);
+  writeFileSync(options.stateFile, JSON.stringify({ count: 20, lastCallAt: options.now() - 15_000 }));
+  let calls = 0;
+  const provider = async () => { calls++; return { ac: [] }; };
+  await createTrafficBudget(provider, options)(20, -89);
+  assert.equal(JSON.parse(readFileSync(options.stateFile)).count, 21);
+  advance(5_000);
+  const query = createTrafficBudget(provider, options);
+  await assert.rejects(query(21, -89), error => error.retryAfter === 10);
+  advance(10_000);
+  await query(21, -89);
+  assert.equal(calls, 2);
+  assert.equal(JSON.parse(readFileSync(options.stateFile)).count, 1);
+});
+
+test('localhost: daily exhaustion returns 429 with automatic retry time', async t => {
+  const { options, advance } = trial(t);
+  advance(86_400_000 - 30_000);
+  writeFileSync(options.stateFile, JSON.stringify({ count: 250, lastCallAt: options.now() - 15_000 }));
+  let calls = 0;
+  const server = createTrafficServer(createTrafficBudget(async () => ({ ac: [], calls: ++calls }), options));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const query = () => fetch(`http://127.0.0.1:${server.address().port}/api/traffic?lat=20&lon=-89`);
+  const limited = await query();
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get('Retry-After'), '30');
+  assert.deepEqual(await limited.json(), { error: 'Traffic daily budget exhausted' });
+  assert.equal(calls, 0);
+  advance(30_000);
+  const resumed = await query();
+  assert.equal(resumed.status, 200);
+  assert.equal(calls, 1);
 });

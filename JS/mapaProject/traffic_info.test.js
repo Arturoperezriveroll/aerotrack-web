@@ -65,6 +65,8 @@ test('429 preserves aircraft and their details, waits for Retry-After and resume
     new Response(JSON.stringify({ ac: [{ hex: 'first' }] })),
     new Response('{}', { status: 429, headers: { 'Retry-After': '45' } }),
     new Response(JSON.stringify({ ac: [{ hex: 'second' }] })),
+    new Response(JSON.stringify({ error: 'Traffic daily budget exhausted' }), { status: 429, headers: { 'Retry-After': '3600' } }),
+    new Response(JSON.stringify({ ac: [{ hex: 'third' }] })),
     new Response(JSON.stringify({ error: 'Traffic trial budget exhausted' }), { status: 429 }),
   ];
   const context = vm.createContext({
@@ -101,10 +103,21 @@ test('429 preserves aircraft and their details, waits for Retry-After and resume
   assert.deepEqual(renders, ['first', 'second']);
   assert.equal(notice.hidden, true);
   await update();
+  assert.match(notice.textContent, /daily limit reached/);
+  now += 3_599_999;
+  await update();
+  assert.equal(calls, 4);
+  assert.match(notice.textContent, /daily limit reached/);
+  assert.deepEqual(renders, ['first', 'second']);
+  now++;
+  await update();
+  assert.deepEqual(renders, ['first', 'second', 'third']);
+  assert.equal(notice.hidden, true);
+  await update();
   assert.match(notice.textContent, /trial limit reached/);
   now += 120_000;
   await update();
-  assert.equal(calls, 4);
+  assert.equal(calls, 6);
   assert.equal(clears, 0);
   assert.equal(vm.runInContext("getTrafficRetryDelay('Thu, 01 Jan 1970 00:01:00 GMT', 1000)", context), 59_000);
 });

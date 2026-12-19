@@ -7,6 +7,7 @@ let selectedAircraft = null;
 let isTrafficLoading = false;
 let expandedAircraftPopup = null;
 let trafficRetryAt = 0;
+let trafficRetryNotice = '';
 let trafficUpdatePending = false;
 let trafficSession = 0;
 
@@ -1341,6 +1342,7 @@ async function fetchTrafficData(latitude, longitude) {
     return {
       limited: true,
       exhausted: !retryAfter && data?.error === 'Traffic trial budget exhausted',
+      dailyLimit: data?.error === 'Traffic daily budget exhausted',
       retryDelay: getTrafficRetryDelay(retryAfter)
     };
   }
@@ -1354,9 +1356,7 @@ async function fetchTrafficData(latitude, longitude) {
 async function updateAircraft(center) {
   if (trafficUpdatePending) return true;
   if (Date.now() < trafficRetryAt) {
-    setTrafficRefreshNotice(trafficRetryAt === Infinity
-      ? 'Traffic refresh paused — trial limit reached. Showing last known traffic if available.'
-      : 'Traffic update pending — showing last known traffic if available.');
+    setTrafficRefreshNotice(trafficRetryNotice);
     return true;
   }
   const session = trafficSession;
@@ -1365,12 +1365,17 @@ async function updateAircraft(center) {
 
   try {
     const data = await fetchTrafficData(searchCenter.lat, searchCenter.lon);
-    if (data.limited) trafficRetryAt = data.exhausted ? Infinity : Date.now() + data.retryDelay;
+    if (data.limited) {
+      trafficRetryAt = data.exhausted ? Infinity : Date.now() + data.retryDelay;
+      trafficRetryNotice = data.exhausted
+        ? 'Traffic refresh paused — trial limit reached. Showing last known traffic if available.'
+        : data.dailyLimit
+          ? 'Traffic refresh paused — daily limit reached. Showing last known traffic if available.'
+          : 'Traffic update pending — showing last known traffic if available.';
+    }
     if (session !== trafficSession) return false;
     if (data.limited) {
-      setTrafficRefreshNotice(data.exhausted
-        ? 'Traffic refresh paused — trial limit reached. Showing last known traffic if available.'
-        : 'Traffic update pending — showing last known traffic if available.');
+      setTrafficRefreshNotice(trafficRetryNotice);
       return true;
     }
     setTrafficRefreshNotice();
