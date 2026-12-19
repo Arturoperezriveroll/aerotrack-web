@@ -60,6 +60,12 @@ GitHub Pages serves the frontend. Run `node backend/traffic.cjs` on a separate H
 
 In GitHub, set the repository variable `AEROTRACK_API_ORIGIN` to the backend's HTTPS origin. The Pages workflow writes that public URL into the browser configuration. Keep the RapidAPI credential only in the backend host's private configuration. Start with simulated traffic and verify both endpoints from Pages before enabling live traffic with a persistent budget file.
 
+### Airport reference (local preview)
+
+Open the Aviation map and select an aerodrome (for example MMPQ or MMMD). The popup compares its local catalog with NOAA/AWC Airport Info. The Docker proxy routes `GET /api/weather/airport?ids=MMPQ` to Node, independently of traffic mode. Node returns `{ airport: { icao, name, latitude, longitude, elevation, elevationUnit, source } }`, or `{ airport: null }` when no matching record exists. Provider failures return 502. The local airport data and METAR are not replaced.
+
+Elevation in AWC Airport Info is interpreted in meters: the [Airport Info schema](https://aviationweather.gov/data/schema/openapi.yaml) gives KMCI as 313, matching the [FAA AIP](https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part3_ad_2.0_missouri.html) elevation of 1026.9 ft (313 m rounded). The popup displays the raw meter value and approximate feet using 1 ft = 0.3048 m. This is reference data, not a replacement for the current AIP. Positive responses are cached for 24 hours, no-data responses for 10 minutes, and concurrent lookups for the same ICAO share one upstream request. Failures are not cached as valid results. Run `node --test` for offline fixture tests.
+
 ## Notes
 
 - Runtime keys are loaded from `config.js` / `config.local.js`. Local-only secrets should stay out of Git.

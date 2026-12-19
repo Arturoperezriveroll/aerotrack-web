@@ -110,13 +110,28 @@ def main() -> None:
             }
         )
 
+    reference_file = Path(__file__).resolve().parents[1] / "reference" / "mexico-international-airports.json"
+    references = json.loads(reference_file.read_text(encoding="utf-8"))
+    existing_codes = {feature["properties"]["icao"] for feature in features}
+    added_codes = []
+    for feature in references["additions"]:
+        code = feature["properties"]["icao"]
+        if code not in existing_codes:
+            features.append(feature)
+            added_codes.append(code)
+            existing_codes.add(code)
+    recovered = [record for record in excluded if record["icao"] in added_codes]
+    excluded = [record for record in excluded if record["icao"] not in added_codes]
+
     collection = {
         "type": "FeatureCollection",
         "metadata": {
-            "title": "Mexican aerodromes from local airports.db",
+            "title": "Mexican aerodromes from local airports.db and reference additions",
             "generated_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
             "record_count": len(features),
+            "reference_additions": added_codes,
             "excluded_records": excluded,
+            "recovered_records": recovered,
             "notice": "Local database snapshot. Verify against the current Mexico AIP before operational use.",
         },
         "features": features,

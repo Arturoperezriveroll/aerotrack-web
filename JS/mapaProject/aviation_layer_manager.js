@@ -19,6 +19,10 @@
   const SELECTION_SOURCE_ID = 'aviation-selection-source';
   const metarCache = new Map();
   const METAR_CACHE_MAX_AGE_MS = 60 * 1000;
+  const airportReferenceCache = new Map();
+  const airportReferencePending = new Map();
+  const AIRPORT_REFERENCE_TTL = 24 * 60 * 60 * 1000;
+  const AIRPORT_REFERENCE_EMPTY_TTL = 10 * 60 * 1000;
   const AIRSPACE_CLASS_COLORS = {
     B: '#2563eb',
     C: '#c026d3',
@@ -110,6 +114,8 @@
       name: String(name),
       icao: category === 'Aerodrome' ? String(properties.icao || '').trim().toUpperCase() : '',
       aerodromeSummary: category === 'Aerodrome' ? buildAerodromeSummary(properties) : '',
+      localAirportElevation: properties.elev_ft,
+      localAirportSource: String(properties.data_source || 'local airports.db snapshot'),
       description: String(description || ''),
       accentColor: category === 'Airspace'
         ? (AIRSPACE_CLASS_COLORS[airspaceClass] || '#0f766e')
@@ -164,6 +170,7 @@
     if (propertyFlag(properties.has_rnav) || String(properties.has_rnav) === '1') lines.push('RNAV: available');
     add('Database updated', properties.last_updated);
     lines.push(`Source: ${properties.data_source || 'local airports.db snapshot'}`);
+    add('Reference note', properties.reference_note);
     lines.push('Verify against the current Mexico AIP before operational use.');
     return lines.join('\n');
   }
@@ -203,6 +210,11 @@
       : '';
 
     if (details.category === 'Aerodrome') {
+      const reference = /^[A-Z]{4}$/.test(details.icao)
+        ? `<section class="aviation-popup-airport-reference" data-airport-icao="${escapeHtml(details.icao)}">
+          <div class="aviation-popup-metar-heading">Datos de referencia · NOAA/AWC</div>
+          <div class="aviation-popup-airport-reference-result" role="status">Loading airport reference…</div>
+        </section>` : '';
       const expandedInformation = `<details class="aviation-popup-more">
         <summary>More aerodrome information</summary>
         ${description}
@@ -213,6 +225,7 @@
         <h3>${escapeHtml(details.name)}</h3>
         <div class="aviation-popup-aerodrome-summary">${escapeHtml(details.aerodromeSummary || details.icao)}</div>
         ${metar}
+        ${reference}
         ${expandedInformation}
       </article>`;
     }
@@ -312,6 +325,80 @@
     }
   }
 
+  function referenceNumber(value) {
+    if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+
+  function formatReferenceCoordinate(value) {
+    const numeric = referenceNumber(value);
+    return numeric === null ? '—' : `${numeric.toFixed(6)}°`;
+  }
+
+  function formatAirportReference(details, airport) {
+    if (!airport) return '<div class="aviation-popup-metar-status">No NOAA/AWC airport reference found. Local catalog remains available.</div>';
+    const localElevation = referenceNumber(details.localAirportElevation);
+    const elevation = airport.elevationUnit === 'm' ? referenceNumber(airport.elevation) : null;
+    const rows = [
+      ['Name', details.name, airport.name],
+      ['Latitude', formatReferenceCoordinate(details.latitude), formatReferenceCoordinate(airport.latitude)],
+      ['Longitude', formatReferenceCoordinate(details.longitude), formatReferenceCoordinate(airport.longitude)],
+      ['Elevation', localElevation === null ? '—' : `${localElevation} ft`,
+        elevation === null ? '—' : `${elevation} m (≈ ${Math.round(elevation / 0.3048)} ft)`],
+      ['Source', details.localAirportSource, 'NOAA/AWC Airport Info']
+    ];
+    return `<table class="aviation-airport-reference-table">
+      <caption>Reference comparison · not for operational use</caption>
+      <thead><tr><th scope="col">Field</th><th scope="col">AeroTrack</th><th scope="col">NOAA/AWC</th></tr></thead>
+      <tbody>${rows.map(([label, local, remote]) => `<tr><th scope="row">${escapeHtml(label)}</th>
+        <td>${escapeHtml(local ?? '—')}</td><td>${escapeHtml(remote ?? '—')}</td></tr>`).join('')}</tbody>
+    </table>`;
+  }
+
+  function requestAirportReference(icao, fetchImpl = fetch) {
+    const cached = airportReferenceCache.get(icao);
+    if (cached && cached.expiresAt > Date.now()) return Promise.resolve(cached.airport);
+    if (airportReferencePending.has(icao)) return airportReferencePending.get(icao);
+    const apiOrigin = typeof window !== 'undefined' ? window.AEROTRACK_CONFIG?.apiOrigin || '' : '';
+    const request = Promise.resolve().then(async () => {
+      const response = await fetchImpl(`${apiOrigin}/api/weather/airport?ids=${encodeURIComponent(icao)}`, {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(12000)
+      });
+      if (!response.ok) throw new Error('Airport reference unavailable');
+      const payload = await response.json();
+      if (!payload || !Object.hasOwn(payload, 'airport') ||
+          (payload.airport !== null && payload.airport?.icao !== icao)) {
+        throw new Error('Unexpected airport reference');
+      }
+      const airport = payload.airport;
+      airportReferenceCache.delete(icao);
+      if (airportReferenceCache.size >= 128) airportReferenceCache.delete(airportReferenceCache.keys().next().value);
+      airportReferenceCache.set(icao, { airport, expiresAt: Date.now() +
+        (airport ? AIRPORT_REFERENCE_TTL : AIRPORT_REFERENCE_EMPTY_TTL) });
+      return airport;
+    }).finally(() => airportReferencePending.delete(icao));
+    airportReferencePending.set(icao, request);
+    return request;
+  }
+
+  async function loadPopupAirportReference(details, popup, fetchImpl = fetch) {
+    if (!/^[A-Z]{4}$/.test(details.icao)) return;
+    const container = popup?.getElement?.()?.querySelector('.aviation-popup-airport-reference-result');
+    if (!container) return;
+    const stillCurrent = () => container.isConnected !== false &&
+      popup.getElement()?.querySelector('.aviation-popup-airport-reference-result') === container;
+    try {
+      const airport = await requestAirportReference(details.icao, fetchImpl);
+      if (stillCurrent()) container.innerHTML = formatAirportReference(details, airport);
+    } catch {
+      if (stillCurrent()) container.innerHTML =
+        '<div class="aviation-popup-metar-status aviation-popup-metar-error">NOAA/AWC airport reference unavailable. Local catalog remains available.</div>';
+    }
+  }
+
   function shouldHighlightFeature(details) {
     return details?.category !== 'Airspace';
   }
@@ -386,6 +473,7 @@
       popup.addTo(map);
       if (details.category === 'Aerodrome' && details.icao) {
         loadPopupMetar(details.icao, popup);
+        loadPopupAirportReference(details, popup);
       }
     });
 
@@ -626,7 +714,7 @@
     if (!map.getSource(sourceId)) {
       map.addSource(sourceId, {
         type: 'geojson',
-        data: './JS/geojson/mexico_aerodromes.geojson?v=20261123b'
+        data: './JS/geojson/mexico_aerodromes.geojson?v=mx-intl1'
       });
     }
 
@@ -925,6 +1013,8 @@
     buildFeatureDetails,
     detailsHtml,
     formatPopupMetar,
+    formatAirportReference,
+    loadPopupAirportReference,
     shouldHighlightFeature,
     initialize,
     setEnabled,

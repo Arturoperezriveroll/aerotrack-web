@@ -3,6 +3,7 @@ const { readFileSync } = require('node:fs');
 const { homedir } = require('node:os');
 const { join } = require('node:path');
 const { createTrafficBudget, TrafficLimitError } = require('./traffic-budget.cjs');
+const { createAirportLookup, fetchAirportRecords } = require('./airport-info.cjs');
 
 function coordinate(params, name, limit) {
   const values = params.getAll(name);
@@ -32,7 +33,8 @@ async function fetchMetar(station) {
   return reports;
 }
 
-function createTrafficServer(getTraffic = simulateTraffic, { webOrigin, getMetar = fetchMetar } = {}) {
+function createTrafficServer(getTraffic = simulateTraffic, { webOrigin, getMetar = fetchMetar, getAirport = fetchAirportRecords } = {}) {
+  const lookupAirport = createAirportLookup(getAirport);
   return createServer(async (req, res) => {
     if (webOrigin) {
       res.setHeader('Vary', 'Origin');
@@ -56,10 +58,23 @@ function createTrafficServer(getTraffic = simulateTraffic, { webOrigin, getMetar
       return send(400, { error: 'Invalid request URL' });
     }
     const weatherRequest = webOrigin && url.pathname === '/api/weather/metar';
-    if (!weatherRequest && url.pathname !== '/api/traffic') return send(404, { error: 'Not found' });
+    const airportRequest = url.pathname === '/api/weather/airport';
+    if (!weatherRequest && !airportRequest && url.pathname !== '/api/traffic') return send(404, { error: 'Not found' });
     if (req.method !== 'GET') {
       res.setHeader('Allow', 'GET');
       return send(405, { error: 'GET required' });
+    }
+    if (airportRequest) {
+      const ids = url.searchParams.getAll('ids');
+      if (ids.length !== 1 || !/^[A-Za-z]{4}$/.test(ids[0])) {
+        return send(400, { error: 'Invalid ICAO airport' });
+      }
+      try {
+        const airport = await lookupAirport(ids[0].toUpperCase());
+        return send(200, { airport });
+      } catch {
+        return send(502, { error: 'Airport reference unavailable' });
+      }
     }
     if (weatherRequest) {
       const stations = url.searchParams.getAll('ids');

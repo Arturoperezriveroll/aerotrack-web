@@ -1,0 +1,43 @@
+{
+  "inventory_source": "https://micrs.sct.gob.mx/images/DireccionesGrales/DGP/PDF/DEC-PDF/Anuario_SICT_2025.pdf#page=97",
+  "inventory_scope": "Coverage comparison against the 2025 SICT yearbook, not a current AIP certification.",
+  "codes": "MMAS MMES MMML MMSF MMTJ MMLP MMLT MMSD MMSL MMCE MMCP MMCC MMIO MMMV MMPG MMTC MMIA MMZO MMPQ MMTG MMTP MMCS MMCU MMMX MMDO MMLO MMAA MMZH MMGL MMPR MMSM MMTO MMMM MMPN MMCB MMEP MMAN MMMY MMBT MMOX MMPS MMPB MMQT MMCM MMCZ MMTL MMUN MMSP MMCL MMLM MMMZ MMCN MMGM MMHO MMNG MMPE MMVA MMCV MMMA MMNL MMRX MMTM MMMT MMVR MMCT MMMD MMZC",
+  "additions": [
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMCC", "iata": "ACN", "name": "Ciudad Acuña International Airport",
+        "country": "MX", "municipality": "Acuña", "state": "Coahuila", "type": "Civil",
+        "elev_m": 429.768, "elev_ft": 1410,
+        "data_source": "OurAirports (coordinates and elevation)",
+        "source_url": "https://ourairports.com/airports/MMCC/closest-members.html",
+        "reference_note": "Secondary reference; NOAA/AWC returned no record. Current AIP verification pending."
+      },
+      "geometry": {"type": "Point", "coordinates": [-101.100555, 29.333662]}
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMSF", "iata": "SFH", "name": "San Felipe International Airport",
+        "country": "MX", "municipality": "San Felipe", "state": "Baja California", "type": "Civil",
+        "elev_m": 30, "elev_ft": 98,
+        "data_source": "Diario Oficial de la Federación (2021 permit, ARP and elevation)",
+        "source_url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5615109",
+        "reference_note": "NOAA/AWC returned no record. Secondary elevation references differ; verify current AIP."
+      },
+      "geometry": {"type": "Point", "coordinates": [-114.8088041667, 30.9313852778]}
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "icao": "MMZH", "iata": "ZIH", "name": "Ixtapa-Zihuatanejo International Airport",
+        "country": "MX", "municipality": "Zihuatanejo", "state": "Guerrero", "type": "Civil",
+        "elev_m": 9, "elev_ft": 30,
+        "data_source": "NOAA/AWC Airport Info (reference coordinates and elevation)",
+        "source_url": "https://aviationweather.gov/api/data/airport?ids=MMZH&format=json",
+        "reference_note": "Replaces previously rejected coordinates; current AIP verification pending."
+      },
+      "geometry": {"type": "Point", "coordinates": [-101.4638, 17.6019]}
+    }
+  ]
+}
