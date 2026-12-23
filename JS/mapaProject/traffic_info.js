@@ -929,10 +929,10 @@ function trafficDetailItem(label, value, className = '') {
   return `<div${className ? ` class="${className}"` : ''}><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`;
 }
 
-function trafficDetailSection(title, items, openSections = new Set()) {
+function trafficDetailSection(title, items, closedSections = new Set()) {
   const content = items.filter(Boolean).join('');
   if (!content) return '';
-  return `<details class="traffic-detail-section" data-section="${escapeHtml(title)}"${openSections.has(title) ? ' open' : ''}><summary>${escapeHtml(title)}</summary><div class="aircraft-detail-grid">${content}</div></details>`;
+  return `<details class="traffic-detail-section" data-section="${escapeHtml(title)}"${closedSections.has(title) ? '' : ' open'}><summary>${escapeHtml(title)}</summary><div class="aircraft-detail-grid">${content}</div></details>`;
 }
 
 function aircraftTypeWakeItems(type) {
@@ -978,10 +978,7 @@ function updateAircraftDetails(aircraft) {
   const previousSections = sameAircraft
     ? Array.from(aircraftDetailsDiv.querySelectorAll('details[data-section]'))
     : [];
-  const openSections = new Set(previousSections.filter(node => node.open).map(node => node.dataset.section));
-  for (const section of ['Identification', 'Aircraft profile']) {
-    if (!previousSections.some(node => node.dataset.section === section)) openSections.add(section);
-  }
+  const closedSections = new Set(previousSections.filter(node => !node.open).map(node => node.dataset.section));
   const typeCode = cleanText(aircraft.t);
   const profile = aircraftTypes.get(typeCode.toUpperCase());
   const model = profile ? `${profile.displayName || profile.manufacturer + ' ' + profile.model} (${typeCode.toUpperCase()})` : typeCode || 'Unknown aircraft type';
@@ -1017,12 +1014,12 @@ function updateAircraftDetails(aircraft) {
     trafficDetailItem('SQUAWK', cleanText(aircraft.squawk)),
     trafficDetailItem('ICAO HEX', cleanText(aircraft.hex)),
     trafficDetailItem('SOURCE', cleanText(aircraft.type))
-  ], openSections);
+  ], closedSections);
   const aircraftProfile = profile ? trafficDetailSection('Aircraft profile', [
     trafficDetailItem('MANUFACTURER', profile.manufacturer),
     trafficDetailItem('MODEL', profile.model),
     ...aircraftTypeWakeItems(profile)
-  ], openSections) : '';
+  ], closedSections) : '';
 
   const position = trafficDetailSection('Position and movement', [
     trafficDetailItem('LATITUDE', formatTrafficNumber(aircraft.lat, 5, '°')),
@@ -1037,7 +1034,7 @@ function updateAircraftDetails(aircraft) {
     trafficDetailItem('BARO RATE', formatTrafficRate(aircraft.baro_rate)),
     trafficDetailItem('GEOMETRIC RATE', formatTrafficRate(aircraft.geom_rate)),
     trafficDetailItem('ROLL', formatTrafficNumber(aircraft.roll, 1, '°'))
-  ], openSections);
+  ], closedSections);
   const navigation = trafficDetailSection('Selected navigation', [
     trafficDetailItem('MCP ALTITUDE', formatTrafficAltitude(aircraft.nav_altitude_mcp)),
     trafficDetailItem('FMS ALTITUDE', formatTrafficAltitude(aircraft.nav_altitude_fms)),
@@ -1045,13 +1042,13 @@ function updateAircraftDetails(aircraft) {
     trafficDetailItem('QNH', formatTrafficNumber(aircraft.nav_qnh, 1, ' hPa')),
     trafficDetailItem('SIM ROUTE', cleanText(aircraft.routeSegment)),
     trafficDetailItem('MODES', navModes)
-  ], openSections);
+  ], closedSections);
   const status = trafficDetailSection('Status and atmosphere', [
     trafficDetailItem('EMERGENCY', emergency || 'None', emergencyActive ? 'traffic-detail-alert' : ''),
     trafficDetailItem('WIND', wind),
     trafficDetailItem('OAT', formatTrafficNumber(aircraft.oat, 0, ' °C')),
     trafficDetailItem('TAT', formatTrafficNumber(aircraft.tat, 0, ' °C'))
-  ], openSections);
+  ], closedSections);
   const quality = trafficDetailSection('Data quality', [
     trafficDetailItem('NIC', formatTrafficNumber(aircraft.nic)),
     trafficDetailItem('RC', formatTrafficNumber(aircraft.rc, 0, ' m')),
@@ -1063,7 +1060,7 @@ function updateAircraftDetails(aircraft) {
     trafficDetailItem('ADS-B VERSION', formatTrafficNumber(aircraft.version)),
     trafficDetailItem('RSSI', formatTrafficNumber(aircraft.rssi, 1, ' dBFS')),
     trafficDetailItem('MESSAGES', formatTrafficNumber(aircraft.messages))
-  ], openSections);
+  ], closedSections);
 
   aircraftDetailsDiv.innerHTML = `
     <div class="traffic-aircraft-details">
